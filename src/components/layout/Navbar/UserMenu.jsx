@@ -1,0 +1,104 @@
+import { useRef, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useAuthStore } from '../../../store/useAuthStore';
+
+export default function UserMenu({ isOpen, onClose }) {
+  const { user, isAuthenticated, logout } = useAuthStore();
+  const navigate = useNavigate();
+  const menuRef = useRef(null);
+
+  // Close when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        onClose();
+      }
+    };
+    
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isOpen, onClose]);
+
+  // Close on escape key
+  useEffect(() => {
+    const handleEsc = (event) => {
+      if (event.key === 'Escape') onClose();
+    };
+    if (isOpen) {
+      document.addEventListener('keydown', handleEsc);
+    }
+    return () => document.removeEventListener('keydown', handleEsc);
+  }, [isOpen, onClose]);
+
+  const handleLogout = async () => {
+    onClose();
+    try {
+      await logout();
+      navigate('/');
+    } catch (err) {
+      // already handled in store mostly, but safety catch
+      navigate('/');
+    }
+  };
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          ref={menuRef}
+          initial={{ opacity: 0, y: 10, scale: 0.95 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 10, scale: 0.95 }}
+          transition={{ duration: 0.2, ease: "easeOut" }}
+          className="absolute top-12 right-0 w-64 bg-white/95 backdrop-blur-md rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-[#ECE6DD] overflow-hidden z-50 flex flex-col"
+        >
+          {isAuthenticated && user ? (
+            <>
+              {/* Authenticated User Header */}
+              <div className="p-4 border-b border-[#ECE6DD]/50 bg-[#FAF7F2]/50">
+                <p className="font-bold text-[#2C2C2C] text-sm">{user?.firstName} {user?.lastName}</p>
+                <p className="text-xs text-[#777777] truncate">{user?.email}</p>
+              </div>
+              <div className="flex flex-col py-2">
+                <Link to="/account" onClick={onClose} className="px-4 py-2.5 text-xs text-[#3D2B0E] hover:bg-[#FAF7F2] hover:text-[#C89A3D] transition-colors">My Account</Link>
+                <Link to="/account/orders" onClick={onClose} className="px-4 py-2.5 text-xs text-[#3D2B0E] hover:bg-[#FAF7F2] hover:text-[#C89A3D] transition-colors">My Orders</Link>
+                <Link to="/account/wishlist" onClick={onClose} className="px-4 py-2.5 text-xs text-[#3D2B0E] hover:bg-[#FAF7F2] hover:text-[#C89A3D] transition-colors">Wishlist</Link>
+                <Link to="/account/notifications" onClick={onClose} className="px-4 py-2.5 text-xs text-[#3D2B0E] hover:bg-[#FAF7F2] hover:text-[#C89A3D] transition-colors">Notifications</Link>
+                <Link to="/account/settings" onClick={onClose} className="px-4 py-2.5 text-xs text-[#3D2B0E] hover:bg-[#FAF7F2] hover:text-[#C89A3D] transition-colors">Settings</Link>
+                <div className="h-px bg-[#ECE6DD]/50 my-1"></div>
+                <button onClick={handleLogout} className="text-left px-4 py-2.5 text-xs text-[#3D2B0E] hover:bg-[#FAF7F2] hover:text-red-500 transition-colors">
+                  Logout
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              {/* Guest Menu */}
+              <div className="p-5 flex flex-col gap-3">
+                <Link 
+                  to="/login" 
+                  onClick={onClose} 
+                  className="flex items-center justify-center w-full py-2.5 !bg-[#FFFFFF] !text-[#B8924A] !border !border-[#B8924A] hover:!bg-[#B8924A] hover:!text-[#FFFFFF] text-xs font-bold tracking-widest uppercase rounded-lg transition-all duration-300 ease-in-out"
+                >
+                  Sign In
+                </Link>
+                <Link 
+                  to="/register" 
+                  onClick={onClose} 
+                  className="flex items-center justify-center w-full py-2.5 !bg-[#B8924A] !text-[#FFFFFF] !border !border-[#B8924A] hover:!bg-[#FFFFFF] hover:!text-[#B8924A] text-xs font-bold tracking-widest uppercase rounded-lg transition-all duration-300 ease-in-out"
+                >
+                  Create Account
+                </Link>
+              </div>
+            </>
+          )}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

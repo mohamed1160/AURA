@@ -9,6 +9,22 @@ import Contact  from '../pages/Contact'
 import CollectionsPage from '../pages/Collection/CollectionsPage'
 import Journal from '../pages/Journal/Journal'
 import Footer from '../components/layout/Footer/Footer'
+import ProtectedRoute from '../components/layout/ProtectedRoute'
+
+/* ── Auth Pages ── */
+import Login from '../pages/Auth/Login'
+import Register from '../pages/Auth/Register'
+import ForgotPassword from '../pages/Auth/ForgotPassword'
+import ResetPassword from '../pages/Auth/ResetPassword'
+
+/* ── Account Pages ── */
+import AccountLayout from '../pages/Account/AccountLayout'
+import Profile from '../pages/Account/Profile'
+import Security from '../pages/Account/Security'
+import Orders from '../pages/Account/Orders'
+import Wishlist from '../pages/Account/Wishlist'
+import Notifications from '../pages/Account/Notifications'
+import Settings from '../pages/Account/Settings'
 
 /* ── Placeholder pages ───────────────────────────── */
 const ComingSoon = ({ name }) => (
@@ -52,8 +68,10 @@ export default function AppRouter() {
 
         {/* ── Commerce Pages ── */}
         <Route path="/cart"               element={<Cart />} />
-        <Route path="/checkout"           element={<Checkout />} />
-        <Route path="/wishlist"           element={<ComingSoon name="Wishlist" />} />
+        <Route path="/checkout"           element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
+        
+        {/* Wishlist can be protected or guest, based on user instructions they said /wishlist is protected */}
+        <Route path="/wishlist"           element={<ProtectedRoute><Wishlist /></ProtectedRoute>} />
         <Route path="/track-order"        element={<ComingSoon name="Track Order" />} />
 
         {/* ── Customer Care ── */}
@@ -68,18 +86,25 @@ export default function AppRouter() {
         <Route path="/careers"            element={<ComingSoon name="Careers" />} />
 
         {/* ── Auth ── */}
-        <Route path="/login"              element={<ComingSoon name="Login" />} />
-        <Route path="/register"           element={<ComingSoon name="Register" />} />
-        <Route path="/forgot-password"    element={<ComingSoon name="Forgot Password" />} />
+        <Route path="/login"              element={<Login />} />
+        <Route path="/register"           element={<Register />} />
+        <Route path="/forgot-password"    element={<ForgotPassword />} />
+        <Route path="/reset-password"     element={<ResetPassword />} />
+
+        {/* ── Protected Account Pages ── */}
+        <Route path="/account" element={<ProtectedRoute><AccountLayout /></ProtectedRoute>}>
+          <Route index element={<Profile />} />
+          <Route path="security" element={<Security />} />
+          <Route path="orders" element={<Orders />} />
+          <Route path="notifications" element={<Notifications />} />
+          <Route path="settings" element={<Settings />} />
+        </Route>
 
         {/* ── 404 ── */}
         <Route path="*"                   element={<ComingSoon name="404 — Page Not Found" />} />
       </Routes>
 
-
       <Footer />
     </>
-
-    
   )
 }
