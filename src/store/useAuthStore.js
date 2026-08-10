@@ -1,66 +1,203 @@
 import { create } from 'zustand';
-import { authService } from '../api/auth';
+
+const USERS_STORAGE_KEY = 'aura_registered_users';
+const CURRENT_USER_KEY = 'aura_current_user';
+
+// Default initial accounts (Includes Admin)
+const DEFAULT_USERS = [
+  {
+    firstName: 'Admin',
+    lastName: 'System',
+    email: 'admin@gmail.com',
+    password: 'admin123',
+    phone: '01000000000',
+    role: 'admin',
+  },
+];
+
+const getStoredUsers = () => {
+  try {
+    const users = localStorage.getItem(USERS_STORAGE_KEY);
+    if (!users) {
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(DEFAULT_USERS));
+      return DEFAULT_USERS;
+    }
+    return JSON.parse(users);
+  } catch (error) {
+    console.error('Error reading registered users from localStorage:', error);
+    return DEFAULT_USERS;
+  }
+};
+
+const saveStoredUsers = (users) => {
+  try {
+    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+  } catch (error) {
+    console.error('Error saving registered users to localStorage:', error);
+  }
+};
 
 export const useAuthStore = create((set, get) => ({
   user: null,
   isAuthenticated: false,
-  isLoading: true, // Start true for initial check
+  isLoading: true,
+  error: null,
 
-  login: async (credentials) => {
-    try {
-      set({ isLoading: true });
-      const data = await authService.login(credentials);
-      // Assuming the backend returns the user object directly, or inside data.user
-      const userData = data.user || data; 
-      set({ user: userData, isAuthenticated: true, isLoading: false });
-      return userData;
-    } catch (error) {
-      set({ isLoading: false });
-      throw error;
+  login: async (emailOrObj, passwordArg) => {
+    set({ isLoading: true, error: null });
+
+    let email = '';
+    let password = '';
+
+    if (typeof emailOrObj === 'object' && emailOrObj !== null) {
+      email = emailOrObj.email || '';
+      password = emailOrObj.password || '';
+    } else {
+      email = emailOrObj || '';
+      password = passwordArg || '';
     }
+
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanPassword = password.trim();
+
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        const users = getStoredUsers();
+        const foundUser = users.find(
+          (u) => u.email.trim().toLowerCase() === cleanEmail
+        );
+
+        if (!foundUser) {
+          const errMsg = 'This email is not registered, please create an account first';
+          set({ isLoading: false, error: errMsg });
+          reject(new Error(errMsg));
+          return;
+        }
+
+        if (foundUser.password !== cleanPassword) {
+          const errMsg = 'Incorrect password';
+          set({ isLoading: false, error: errMsg });
+          reject(new Error(errMsg));
+          return;
+        }
+
+        // Login successful
+        const { password: _, ...userData } = foundUser;
+        if (cleanEmail === 'admin@gmail.com') {
+          userData.role = 'admin';
+        }
+
+        try {
+          localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(userData));
+        } catch (e) {
+          console.error(e);
+        }
+
+        set({ user: userData, isAuthenticated: true, isLoading: false, error: null });
+        resolve(userData);
+      }, 300);
+    });
   },
 
-  register: async (userData) => {
-    try {
-      set({ isLoading: true });
-      const data = await authService.register(userData);
-      // Assuming register auto-logs in and returns user
-      const user = data.user || data;
-      set({ user: user, isAuthenticated: true, isLoading: false });
-      return user;
-    } catch (error) {
-      set({ isLoading: false });
-      throw error;
-    }
+  register: async (formData) => {
+    set({ isLoading: true, error: null });
+
+    const cleanEmail = formData.email?.trim().toLowerCase();
+
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        const users = getStoredUsers();
+
+        const exists = users.some(
+          (u) => u.email.trim().toLowerCase() === cleanEmail
+        );
+
+        if (exists) {
+          const errMsg = 'This email is already registered, you can log in directly';
+          set({ isLoading: false, error: errMsg });
+          reject(new Error(errMsg));
+          return;
+        }
+
+        const isSystemAdmin = cleanEmail === 'admin@gmail.com';
+        const newUser = {
+          firstName: formData.firstName || '',
+          lastName: formData.lastName || '',
+          email: cleanEmail,
+          phone: formData.phone || '',
+          password: formData.password,
+          role: isSystemAdmin ? 'admin' : 'user',
+          createdAt: new Date().toISOString(),
+        };
+
+        const updatedUsers = [...users, newUser];
+        saveStoredUsers(updatedUsers);
+
+        const { password: _, ...userSession } = newUser;
+
+        try {
+          localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(userSession));
+        } catch (e) {
+          console.error(e);
+        }
+
+        set({ user: userSession, isAuthenticated: true, isLoading: false, error: null });
+        resolve(userSession);
+      }, 300);
+    });
   },
 
   logout: async () => {
     try {
-      set({ isLoading: true });
-      await authService.logout();
-      set({ user: null, isAuthenticated: false, isLoading: false });
-    } catch (error) {
-      // Even if backend fails, clear frontend state
-      set({ user: null, isAuthenticated: false, isLoading: false });
-      throw error;
+      localStorage.removeItem(CURRENT_USER_KEY);
+    } catch (e) {
+      console.error(e);
     }
+    set({ user: null, isAuthenticated: false, isLoading: false, error: null });
+  },
+
+  updateUser: (updatedFields) => {
+    const currentUser = get().user;
+    if (!currentUser) return;
+
+    const newUserData = { ...currentUser, ...updatedFields };
+
+    try {
+      localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(newUserData));
+    } catch (e) {
+      console.error(e);
+    }
+
+    try {
+      const users = getStoredUsers();
+      const updatedUsers = users.map((u) => {
+        if (u.email?.trim().toLowerCase() === currentUser.email?.trim().toLowerCase()) {
+          return { ...u, ...updatedFields };
+        }
+        return u;
+      });
+      saveStoredUsers(updatedUsers);
+    } catch (e) {
+      console.error(e);
+    }
+
+    set({ user: newUserData });
   },
 
   checkAuth: async () => {
+    set({ isLoading: true });
     try {
-      set({ isLoading: true });
-      const data = await authService.getCurrentUser();
-      const userData = data?.user || data;
-      
-      // Strict validation: Must be an object, not a string, not null
-      if (userData && typeof userData === 'object' && !Array.isArray(userData)) {
-        set({ user: userData, isAuthenticated: true, isLoading: false });
-      } else {
-        throw new Error('Invalid user data received');
+      const stored = localStorage.getItem(CURRENT_USER_KEY);
+      if (stored) {
+        const userData = JSON.parse(stored);
+        if (userData && typeof userData === 'object') {
+          set({ user: userData, isAuthenticated: true, isLoading: false, error: null });
+          return;
+        }
       }
-    } catch (error) {
-      // 401 Unauthorized means not logged in
-      set({ user: null, isAuthenticated: false, isLoading: false });
+    } catch (e) {
+      console.error(e);
     }
-  }
+    set({ user: null, isAuthenticated: false, isLoading: false, error: null });
+  },
 }));

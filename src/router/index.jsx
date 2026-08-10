@@ -1,4 +1,6 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, useLocation } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
+import PageTransition from '../components/common/PageTransition'
 import Navbar from '../components/layout/Navbar'
 import Home   from '../pages/Home'
 import Shop   from '../pages/Shop'
@@ -9,7 +11,22 @@ import Contact  from '../pages/Contact'
 import CollectionsPage from '../pages/Collection/CollectionsPage'
 import Journal from '../pages/Journal/Journal'
 import Footer from '../components/layout/Footer/Footer'
-import LoginPage from '../pages/Login/LoginPage'
+import ProtectedRoute from '../components/ProtectedRoute'
+import Wishlist from '../pages/Wishlist'
+
+/* ── Auth Pages ── */
+import Login from '../pages/Auth/Login'
+import Register from '../pages/Auth/Register'
+import ForgotPassword from '../pages/Auth/ForgotPassword'
+
+/* ── User Account Pages ── */
+import AccountLayout from '../pages/Account/AccountLayout'
+import Profile from '../pages/Account/Profile'
+import AccountOrders from '../pages/Account/Orders'
+import AccountWishlist from '../pages/Account/Wishlist'
+import AccountNotifications from '../pages/Account/Notifications'
+import AccountSettings from '../pages/Account/Settings'
+import Security from '../pages/Account/Security'
 
 /* ── Admin Layout & Pages ── */
 import AdminLayout   from '../pages/admin/layout/AdminLayout'
@@ -26,6 +43,7 @@ import AdminReviews  from '../pages/admin/components/Reviews'
 import Banners       from '../pages/admin/components/Banners'
 import Notifications from '../pages/admin/components/Notifications'
 import Settings      from '../pages/admin/components/Settings'
+import Messages      from '../pages/admin/components/Messages'
 
 /* ── Placeholder pages ───────────────────────────── */
 const ComingSoon = ({ name }) => (
@@ -46,70 +64,100 @@ const ComingSoon = ({ name }) => (
 
 /* ── Router ──────────────────────────────────────── */
 export default function AppRouter() {
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
+
   return (
     <>
-      <Navbar />
+      {!isAdminRoute && <Navbar />}
 
-      <Routes>
-        {/* ── Main Pages ── */}
-        <Route path="/"                   element={<Home />} />
-        <Route path="/shop"               element={<Shop />} />
-        <Route path="/shop/:category"     element={<Shop />} />
-        <Route path="/collections"        element={<CollectionsPage />} />
-        <Route path="/collections/:slug"  element={<ComingSoon name="Collection" />} />
-        <Route path="/product/:id"        element={<ComingSoon name="Product" />} />
-        <Route path="/new-arrivals"       element={<ComingSoon name="New Arrivals" />} />
-        <Route path="/best-sellers"       element={<ComingSoon name="Best Sellers" />} />
+      {/* Top Animated Gold Route Loading Indicator Bar */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={`bar-${location.pathname}`}
+          initial={{ scaleX: 0, opacity: 1 }}
+          animate={{ scaleX: 1, opacity: 0 }}
+          transition={{ duration: 0.5, ease: 'easeInOut' }}
+          className="fixed top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-[#B8924A] via-[#E3CD91] to-[#B8924A] origin-left z-[100] pointer-events-none"
+        />
+      </AnimatePresence>
 
-        {/* ── Brand Pages ── */}
-        <Route path="/our-story"          element={<OurStory />} />
-        <Route path="/journal"            element={<Journal />} />
-        <Route path="/journal/:slug"      element={<ComingSoon name="Journal Post" />} />
-        <Route path="/contact"            element={<Contact />} />
+      <AnimatePresence mode="wait">
+        <Routes location={location} key={location.pathname}>
+          {/* ── Main Pages ── */}
+          <Route path="/"                   element={<PageTransition><Home /></PageTransition>} />
+          <Route path="/shop"               element={<PageTransition><Shop /></PageTransition>} />
+          <Route path="/shop/:category"     element={<PageTransition><Shop /></PageTransition>} />
+          <Route path="/collections"        element={<PageTransition><CollectionsPage /></PageTransition>} />
+          <Route path="/collections/:slug"  element={<PageTransition><ComingSoon name="Collection" /></PageTransition>} />
+          <Route path="/product/:id"        element={<PageTransition><ComingSoon name="Product" /></PageTransition>} />
+          <Route path="/new-arrivals"       element={<PageTransition><ComingSoon name="New Arrivals" /></PageTransition>} />
+          <Route path="/best-sellers"       element={<PageTransition><ComingSoon name="Best Sellers" /></PageTransition>} />
 
-        {/* ── Commerce Pages ── */}
-        <Route path="/cart"               element={<Cart />} />
-        <Route path="/checkout"           element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
-        
-        {/* Wishlist can be protected or guest, based on user instructions they said /wishlist is protected */}
-        <Route path="/wishlist"           element={<ProtectedRoute><Wishlist /></ProtectedRoute>} />
-        <Route path="/track-order"        element={<ComingSoon name="Track Order" />} />
+          {/* ── Brand Pages ── */}
+          <Route path="/our-story"          element={<PageTransition><OurStory /></PageTransition>} />
+          <Route path="/journal"            element={<PageTransition><Journal /></PageTransition>} />
+          <Route path="/journal/:slug"      element={<PageTransition><ComingSoon name="Journal Post" /></PageTransition>} />
+          <Route path="/contact"            element={<PageTransition><Contact /></PageTransition>} />
 
-        {/* ── Customer Care ── */}
-        <Route path="/faqs"               element={<ComingSoon name="FAQs" />} />
-        <Route path="/shipping-delivery"  element={<ComingSoon name="Shipping & Delivery" />} />
-        <Route path="/returns-exchanges"  element={<ComingSoon name="Returns & Exchanges" />} />
-        <Route path="/size-guide"         element={<ComingSoon name="Size Guide" />} />
+          {/* ── Commerce Pages ── */}
+          <Route path="/cart"               element={<PageTransition><Cart /></PageTransition>} />
+          <Route path="/checkout"           element={<ProtectedRoute><PageTransition><Checkout /></PageTransition></ProtectedRoute>} />
+          
+          {/* Wishlist route */}
+          <Route path="/wishlist"           element={<ProtectedRoute><PageTransition><Wishlist /></PageTransition></ProtectedRoute>} />
+          <Route path="/track-order"        element={<PageTransition><ComingSoon name="Track Order" /></PageTransition>} />
 
-        {/* ── Legal ── */}
-        <Route path="/privacy-policy"     element={<ComingSoon name="Privacy Policy" />} />
-        <Route path="/terms-conditions"   element={<ComingSoon name="Terms & Conditions" />} />
-        <Route path="/careers"            element={<ComingSoon name="Careers" />} />
+          {/* ── Customer Care ── */}
+          <Route path="/faqs"               element={<PageTransition><ComingSoon name="FAQs" /></PageTransition>} />
+          <Route path="/shipping-delivery"  element={<PageTransition><ComingSoon name="Shipping & Delivery" /></PageTransition>} />
+          <Route path="/returns-exchanges"  element={<PageTransition><ComingSoon name="Returns & Exchanges" /></PageTransition>} />
+          <Route path="/size-guide"         element={<PageTransition><ComingSoon name="Size Guide" /></PageTransition>} />
 
-        {/* ── Auth ── */}
-        <Route path="/login"              element={<LoginPage />} />
-        <Route path="/register"           element={<ComingSoon name="Register" />} />
-        <Route path="/forgot-password"    element={<ComingSoon name="Forgot Password" />} />
+          {/* ── Legal ── */}
+          <Route path="/privacy-policy"     element={<PageTransition><ComingSoon name="Privacy Policy" /></PageTransition>} />
+          <Route path="/terms-conditions"   element={<PageTransition><ComingSoon name="Terms & Conditions" /></PageTransition>} />
+          <Route path="/careers"            element={<PageTransition><ComingSoon name="Careers" /></PageTransition>} />
 
-        {/* ── Admin (nested layout) ── */}
-        <Route path="/admin" element={<AdminLayout />}>
-          <Route index             element={<Overview />} />
-          <Route path="orders"        element={<Orders />} />
-          <Route path="customers"     element={<Customers />} />
-          <Route path="payments"      element={<Payments />} />
-          <Route path="products"      element={<Products />} />
-          <Route path="promo-codes"   element={<PromoCodes />} />
-          <Route path="categories"    element={<Categories />} />
-          <Route path="inventory"     element={<Inventory />} />
-          <Route path="reports"       element={<Reports />} />
-          <Route path="reviews"       element={<AdminReviews />} />
-          <Route path="banners"       element={<Banners />} />
-          <Route path="notifications" element={<Notifications />} />
-          <Route path="settings"      element={<Settings />} />
-        </Route>
-      </Routes>
+          {/* ── Auth ── */}
+          <Route path="/login"              element={<PageTransition><Login /></PageTransition>} />
+          <Route path="/register"           element={<PageTransition><Register /></PageTransition>} />
+          <Route path="/forgot-password"    element={<PageTransition><ForgotPassword /></PageTransition>} />
 
-      <Footer />
+          {/* ── User Account (nested layout) ── */}
+          <Route path="/account" element={<ProtectedRoute><AccountLayout /></ProtectedRoute>}>
+            <Route index             element={<Profile />} />
+            <Route path="orders"        element={<AccountOrders />} />
+            <Route path="wishlist"      element={<AccountWishlist />} />
+            <Route path="addresses"     element={<Profile />} />
+            <Route path="payment-methods" element={<Profile />} />
+            <Route path="notifications" element={<AccountNotifications />} />
+            <Route path="settings"      element={<AccountSettings />} />
+            <Route path="security"      element={<Security />} />
+          </Route>
+
+          {/* ── Admin (nested layout) ── */}
+          <Route path="/admin" element={<ProtectedRoute requireAdmin><AdminLayout /></ProtectedRoute>}>
+            <Route index             element={<Overview />} />
+            <Route path="orders"        element={<Orders />} />
+            <Route path="customers"     element={<Customers />} />
+            <Route path="payments"      element={<Payments />} />
+            <Route path="products"      element={<Products />} />
+            <Route path="promo-codes"   element={<PromoCodes />} />
+            <Route path="categories"    element={<Categories />} />
+            <Route path="inventory"     element={<Inventory />} />
+            <Route path="reports"       element={<Reports />} />
+            <Route path="reviews"       element={<AdminReviews />} />
+            <Route path="banners"       element={<Banners />} />
+            <Route path="notifications" element={<Notifications />} />
+            <Route path="messages"      element={<Messages />} />
+            <Route path="settings"      element={<Settings />} />
+          </Route>
+        </Routes>
+      </AnimatePresence>
+
+      {!isAdminRoute && <Footer />}
     </>
   )
 }
+

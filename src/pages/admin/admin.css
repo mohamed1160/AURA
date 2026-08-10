@@ -9,8 +9,8 @@
 
 :root,
 [data-admin-theme="light"] {
-  /* ─── Site navbar height (override via JS if dynamic) */
-  --site-navbar-height: 84px;
+  /* ─── Site navbar height is 0px for standalone admin ─── */
+  --site-navbar-height: 0px;
 
   /* ─── Sidebar */
   --admin-sidebar-bg:      #14131b;

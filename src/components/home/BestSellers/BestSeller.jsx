@@ -5,19 +5,19 @@ import dividerIcon from '../../../assets/images/hero/dividerLogo.PNG'
 // TEMP placeholders — replace `image` with your real product imports once assets are ready
 // e.g. image: teeWhiteImg  (import teeWhiteImg from '../../../assets/images/products/tee-white.jpg')
 const BEST_SELLERS = [
-  { id: 'tee-white-1', name: 'OVERSIZE T-SHIRT', price: 899,  image: null, link: '/products/tee-white-1' },
-  { id: 'tee-black-1', name: 'OVERSIZE T-SHIRT', price: 899,  image: null, link: '/products/tee-black-1' },
-  { id: 'hoodie-1',    name: 'HOODIE',            price: 1299, image: null, link: '/products/hoodie-1' },
-  { id: 'cap-1',       name: 'CAP',               price: 499,  image: null, link: '/products/cap-1' },
-  { id: 'tee-beige-1', name: 'OVERSIZE T-SHIRT', price: 899,  image: null, link: '/products/tee-beige-1' },
-  { id: 'tee-black-2', name: 'OVERSIZE T-SHIRT', price: 899,  image: null, link: '/products/tee-black-2' },
+  { id: 'tee-white-1', name: 'OVERSIZE T-SHIRT', price: 899,  image: null, link: '/shop' },
+  { id: 'tee-black-1', name: 'OVERSIZE T-SHIRT', price: 899,  image: null, link: '/shop' },
+  { id: 'hoodie-1',    name: 'HOODIE',            price: 1299, image: null, link: '/shop' },
+  { id: 'cap-1',       name: 'CAP',               price: 499,  image: null, link: '/shop' },
+  { id: 'tee-beige-1', name: 'OVERSIZE T-SHIRT', price: 899,  image: null, link: '/shop' },
+  { id: 'tee-black-2', name: 'OVERSIZE T-SHIRT', price: 899,  image: null, link: '/shop' },
 ]
 
 function ProductCard({ product }) {
   const [wishlisted, setWishlisted] = useState(false)
 
   return (
-    <div className="group relative flex-shrink-0 w-[160px] sm:w-[190px] lg:w-full flex flex-col border border-[#E7E1D4] bg-white rounded-sm overflow-hidden">
+    <div className="group relative flex-shrink-0 w-[160px] sm:w-[190px] lg:w-full flex flex-col border border-[#E7E1D4] bg-white rounded-sm overflow-hidden shadow-2xs hover:shadow-md transition-shadow">
       {/* Wishlist Heart */}
       <button
         type="button"
@@ -25,7 +25,7 @@ function ProductCard({ product }) {
           e.preventDefault()
           setWishlisted((prev) => !prev)
         }}
-        className="absolute top-2.5 right-2.5 z-10 w-6 h-6 flex items-center justify-center"
+        className="absolute top-2.5 right-2.5 z-10 w-6 h-6 flex items-center justify-center cursor-pointer"
         aria-label="Add to wishlist"
       >
         <svg
@@ -40,7 +40,7 @@ function ProductCard({ product }) {
       </button>
 
       {/* Product Image */}
-      <Link to={product.link} className="block aspect-square w-full flex items-center justify-center p-5">
+      <Link to="/shop" className="block aspect-square w-full flex items-center justify-center p-5">
         {product.image ? (
           <img
             src={product.image}
@@ -57,7 +57,7 @@ function ProductCard({ product }) {
       </Link>
 
       {/* Product Info */}
-      <Link to={product.link} className="px-3.5 pb-4 pt-1 flex flex-col gap-1">
+      <Link to="/shop" className="px-3.5 pb-4 pt-1 flex flex-col gap-1">
         <span className="text-[0.68rem] lg:text-[0.72rem] tracking-[0.05em] uppercase text-[#3A3A3A]">
           {product.name}
         </span>
@@ -74,17 +74,19 @@ export default function BestSellersSection() {
     <section className="relative w-full bg-white py-12 lg:py-16 px-4 lg:px-10">
       {/* Section Title */}
       <div className="flex flex-col items-center text-center mb-8 lg:mb-10">
-        <h2 className="font-['Cinzel'] text-[1.4rem] lg:text-[1.9rem] font-semibold tracking-[0.08em] uppercase text-[var(--color-gold)]">
-          Best Sellers
-        </h2>
+        <Link to="/shop" className="group flex flex-col items-center">
+          <h2 className="font-['Cinzel'] text-[1.4rem] lg:text-[1.9rem] font-semibold tracking-[0.08em] uppercase text-[var(--color-gold)] group-hover:opacity-80 transition-opacity">
+            Best Sellers
+          </h2>
 
-        <div className="mt-3 flex items-center gap-2 w-[110px]">
-          <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[var(--color-gold-light)] to-transparent" />
-          <span className="flex h-4 w-4 items-center justify-center flex-shrink-0">
-            <img src={dividerIcon} alt="divider icon" className="w-full h-auto object-contain" />
-          </span>
-          <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[var(--color-gold-light)] to-transparent" />
-        </div>
+          <div className="mt-3 flex items-center gap-2 w-[110px]">
+            <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[var(--color-gold-light)] to-transparent" />
+            <span className="flex h-4 w-4 items-center justify-center flex-shrink-0">
+              <img src={dividerIcon} alt="divider icon" className="w-full h-auto object-contain" />
+            </span>
+            <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[var(--color-gold-light)] to-transparent" />
+          </div>
+        </Link>
       </div>
 
       {/* Mobile / Tablet: horizontal scroll row */}
@@ -101,6 +103,16 @@ export default function BestSellersSection() {
         {BEST_SELLERS.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
+      </div>
+
+      {/* View All Button */}
+      <div className="flex justify-center mt-10">
+        <Link
+          to="/shop"
+          className="inline-block py-3 px-8 border border-[var(--color-gold)] text-[var(--color-gold)] font-bold text-[0.7rem] uppercase tracking-widest hover:bg-[var(--color-gold)] hover:text-white transition-all rounded-sm shadow-2xs"
+        >
+          View All Best Sellers
+        </Link>
       </div>
     </section>
   )

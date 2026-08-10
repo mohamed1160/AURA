@@ -15,7 +15,6 @@ import DeliveryMethods from '../../components/checkout/DeliveryMethods';
 import PaymentMethods from '../../components/checkout/PaymentMethods';
 import OrderSummary from '../../components/checkout/OrderSummary';
 import CheckoutSuccess from '../../components/checkout/CheckoutSuccess';
-// import Footer from '../../components/layout/Footer';
 
 export default function Checkout() {
   const navigate = useNavigate();
@@ -23,18 +22,19 @@ export default function Checkout() {
   const cart = rawCart.filter(item => item && typeof item.price === 'number');
   const emptyCart = useShopStore((state) => state.emptyCart);
 
-  const [step, setStep] = useState(2); // Starting at 2 for testing, usually 1
-  const [selectedMethodId, setSelectedMethodId] = useState(null);
+  const [step, setStep] = useState(1);
+  const [selectedMethodId, setSelectedMethodId] = useState("standard");
   const [orderSuccess, setOrderSuccess] = useState(null);
 
   const createOrderMutation = useCreateOrder();
 
-  const { register, handleSubmit, formState: { errors, isValid }, watch, trigger, control } = useForm({
+  const { register, handleSubmit, formState: { errors }, watch, trigger, control, setValue } = useForm({
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
       contact: { email: "", newsletter: true },
-      shipping: { saveInfo: true },
-      paymentMethod: "card",
+      shipping: { saveInfo: true, governorate: "Cairo" },
+      paymentMethod: "instapay",
+      transferReceipt: "",
     },
     mode: "onBlur"
   });
@@ -79,13 +79,11 @@ export default function Checkout() {
       }
     } else if (step === 2) {
       if (selectedMethodId) {
-        // Here you could save shipping method to backend as per instructions
-        // await shippingService.saveShippingMethod(selectedMethodId);
         setStep(3);
         window.scrollTo(0, 0);
       }
     } else if (step === 3) {
-      const isStepValid = await trigger("paymentMethod");
+      const isStepValid = await trigger(["paymentMethod", "transferReceipt"]);
       if (isStepValid) {
         setStep(4);
         window.scrollTo(0, 0);
@@ -104,7 +102,6 @@ export default function Checkout() {
     return (
       <div className="min-h-screen bg-[#FAF7F2] pt-24 flex flex-col justify-between">
         <CheckoutSuccess orderId={orderSuccess} />
-        
       </div>
     );
   }
@@ -128,28 +125,46 @@ export default function Checkout() {
             <AnimatePresence mode="wait">
               {step === 1 && (
                 <motion.div key="step1" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
-                  <ShippingForm register={register} errors={errors} />
+                  <ShippingForm register={register} errors={errors} watch={watch} cart={cart} />
                 </motion.div>
               )}
               {step === 2 && (
                 <motion.div key="step2" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
                   <DeliveryMethods 
                     selectedMethodId={selectedMethodId} 
-                    onMethodSelect={setSelectedMethodId} 
+                    onMethodSelect={setSelectedMethodId}
+                    watch={watch}
+                    cart={cart}
                   />
                 </motion.div>
               )}
               {step === 3 && (
                 <motion.div key="step3" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
-                  <PaymentMethods register={register} errors={errors} watch={watch} />
+                  <PaymentMethods register={register} errors={errors} watch={watch} setValue={setValue} cart={cart} />
                 </motion.div>
               )}
               {step === 4 && (
                 <motion.div key="step4" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
-                  <div className="bg-white rounded-[32px] p-10 shadow-[0_20px_60px_rgba(0,0,0,0.04)] mb-8">
-                    <h2 className="text-[32px] font-serif font-bold text-[#2C2C2C] mb-6">4. Review Order</h2>
-                    <p className="text-[14px] text-[#777777] mb-8">Please review your order details before placing it.</p>
-                    {/* Additional review content would go here */}
+                  <div className="bg-white rounded-[32px] p-8 lg:p-10 shadow-[0_20px_60px_rgba(0,0,0,0.04)] mb-8 font-[family-name:var(--font-sans)]">
+                    <h2 className="text-[24px] font-serif font-bold text-[#2C2C2C] mb-3">4. Review Order</h2>
+                    <p className="text-[13px] text-[#777777] mb-6">Please review your payment and shipping details before completing your order.</p>
+                    
+                    <div className="bg-[#FAF7F2] p-5 rounded-2xl border border-[#ECE6DD] flex flex-col gap-3">
+                      <div className="flex justify-between items-center text-[13px] border-b border-[#ECE6DD]/60 pb-2">
+                        <span className="text-[#777777] font-medium">Governorate / المحافظة:</span>
+                        <span className="font-bold text-[#2C2C2C]">{watch("shipping.governorate")}</span>
+                      </div>
+                      <div className="flex justify-between items-center text-[13px] border-b border-[#ECE6DD]/60 pb-2">
+                        <span className="text-[#777777] font-medium">Selected Payment Method:</span>
+                        <span className="font-bold text-[#C89A3D] uppercase">{watch("paymentMethod")}</span>
+                      </div>
+                      {(watch("paymentMethod") === "instapay" || watch("paymentMethod") === "vodafone") && watch("transferReceipt") && (
+                        <div className="flex items-center justify-between text-[13px]">
+                          <span className="text-[#777777] font-medium">Transfer Receipt Screenshot:</span>
+                          <img src={watch("transferReceipt")} alt="Receipt" className="w-12 h-12 rounded-lg object-cover border border-[#ECE6DD]" />
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </motion.div>
               )}
@@ -208,13 +223,11 @@ export default function Checkout() {
 
           {/* Right Column - Order Summary */}
           <div className="lg:col-span-5 xl:col-span-4 h-full relative">
-            <OrderSummary cart={cart} control={control} register={register} />
+            <OrderSummary cart={cart} control={control} register={register} watch={watch} selectedMethodId={selectedMethodId} />
           </div>
 
         </div>
       </div>
-
-      
     </motion.div>
   );
 }

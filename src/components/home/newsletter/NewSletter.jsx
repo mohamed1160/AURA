@@ -7,11 +7,14 @@ import ankhIcon from '../../../assets/images/hero/hero-icons-3.PNG'
 
 export default function NewsletterSection() {
   const [email, setEmail] = useState('')
+  const [subscribed, setSubscribed] = useState(false)
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    // TODO: hook up to your newsletter API / Strapi endpoint
-    console.log('Subscribe email:', email)
+    if (!email) return
+    setSubscribed(true)
+    setEmail('')
+    setTimeout(() => setSubscribed(false), 5000)
   }
 
   return (
@@ -47,26 +50,33 @@ export default function NewsletterSection() {
           </div>
 
           {/* Right: Email Form */}
-          <form
-            onSubmit={handleSubmit}
-            className="flex w-full lg:w-auto max-w-[440px] border border-[var(--color-gold-light)]/50"
-          >
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
-              className="flex-1 min-w-0 bg-white px-4 py-3 text-[0.8rem] text-[#1E1E1E] placeholder:text-[#A79E8C] focus:outline-none"
-            />
-            <button
-              type="submit"
-            //   style={{ backgroundColor: 'var(--color-gold)' }}
-              className="bg-[var(--color-gold)] px-6 lg:px-7 py-3 text-[0.72rem] font-semibold tracking-[0.15em] uppercase text-white whitespace-nowrap transition-colors duration-300 hover:bg-[var(--color-gold-dark)]"
-            >
-              Subscribe
-            </button>
-          </form>
+          <div className="w-full lg:w-auto max-w-[440px]">
+            {subscribed ? (
+              <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold rounded-sm text-center shadow-2xs">
+                ✨ Thank you for subscribing to AURA! Welcome to the Legacy.
+              </div>
+            ) : (
+              <form
+                onSubmit={handleSubmit}
+                className="flex w-full border border-[var(--color-gold-light)]/50"
+              >
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Enter your email"
+                  className="flex-1 min-w-0 bg-white px-4 py-3 text-[0.8rem] text-[#1E1E1E] placeholder:text-[#A79E8C] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="bg-[var(--color-gold)] px-6 lg:px-7 py-3 text-[0.72rem] font-semibold tracking-[0.15em] uppercase text-white whitespace-nowrap transition-colors duration-300 hover:bg-[var(--color-gold-dark)] cursor-pointer"
+                >
+                  Subscribe
+                </button>
+              </form>
+            )}
+          </div>
         </div>
       </div>
     </section>

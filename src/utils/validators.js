@@ -14,5 +14,16 @@ export const checkoutSchema = z.object({
     postalCode: z.string().min(3, "Postal code is required"),
     saveInfo: z.boolean().optional(),
   }),
-  paymentMethod: z.string().min(1, "Please select a payment method"),
+  paymentMethod: z.enum(["instapay", "vodafone", "cod"], {
+    errorMap: () => ({ message: "Please select a valid payment method" }),
+  }),
+  transferReceipt: z.string().optional(),
+}).superRefine((data, ctx) => {
+  if ((data.paymentMethod === "instapay" || data.paymentMethod === "vodafone") && !data.transferReceipt) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["transferReceipt"],
+      message: "Please upload the transfer receipt image to complete the order",
+    });
+  }
 });

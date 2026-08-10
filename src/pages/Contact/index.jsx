@@ -14,6 +14,48 @@ const fadeUp = {
 
 export default function Contact() {
   const [openFaq, setOpenFaq] = useState(null);
+  const [submittedSuccess, setSubmittedSuccess] = useState(false);
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    subject: '',
+    message: '',
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!formData.name || !formData.email || !formData.message) return;
+
+    const newMessage = {
+      id: `MSG-USER-${Date.now().toString().slice(-5)}`,
+      name: formData.name,
+      email: formData.email,
+      phone: '+20 100 000 0000',
+      subject: formData.subject || 'General Contact Inquiry',
+      message: formData.message,
+      status: 'Unread',
+      priority: 'Normal',
+      createdAt: new Date().toISOString(),
+      dateFormatted: new Date().toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+    };
+
+    try {
+      const existing = JSON.parse(localStorage.getItem('aura_contact_messages') || '[]');
+      localStorage.setItem('aura_contact_messages', JSON.stringify([newMessage, ...existing]));
+    } catch (err) {
+      console.error('Error saving message:', err);
+    }
+
+    setSubmittedSuccess(true);
+    setFormData({ name: '', email: '', subject: '', message: '' });
+    setTimeout(() => setSubmittedSuccess(false), 5000);
+  };
 
   const faqs = [
     {
@@ -118,19 +160,31 @@ export default function Contact() {
             </div>
           </div>
 
-          <form className="flex flex-col gap-6">
+          {submittedSuccess && (
+            <div className="mb-6 p-4 bg-emerald-50 border border-emerald-300 text-emerald-800 text-sm font-semibold rounded-xl text-center shadow-xs">
+              ✨ Thank you! Your message has been sent successfully to the AURA support team.
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="flex flex-col gap-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="relative group">
                 <input
                   type="text"
+                  required
                   placeholder="Your Name"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   className="w-full px-6 py-4 bg-white/50 backdrop-blur-sm border border-[#D1C6B4]/60 rounded-sm text-[#2D2A26] placeholder-[#8F8A83] focus:outline-none focus:border-[#B88932] focus:bg-white/80 transition-all"
                 />
               </div>
               <div className="relative group">
                 <input
                   type="email"
+                  required
                   placeholder="Your Email"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   className="w-full px-6 py-4 bg-white/50 backdrop-blur-sm border border-[#D1C6B4]/60 rounded-sm text-[#2D2A26] placeholder-[#8F8A83] focus:outline-none focus:border-[#B88932] focus:bg-white/80 transition-all"
                 />
               </div>
@@ -139,18 +193,23 @@ export default function Contact() {
             <input
               type="text"
               placeholder="Subject"
+              value={formData.subject}
+              onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
               className="w-full px-6 py-4 bg-white/50 backdrop-blur-sm border border-[#D1C6B4]/60 rounded-sm text-[#2D2A26] placeholder-[#8F8A83] focus:outline-none focus:border-[#B88932] focus:bg-white/80 transition-all"
             />
 
             <textarea
               rows={5}
+              required
               placeholder="Your Message"
+              value={formData.message}
+              onChange={(e) => setFormData({ ...formData, message: e.target.value })}
               className="w-full px-6 py-4 bg-white/50 backdrop-blur-sm border border-[#D1C6B4]/60 rounded-sm text-[#2D2A26] placeholder-[#8F8A83] focus:outline-none focus:border-[#B88932] focus:bg-white/80 transition-all resize-none"
             ></textarea>
 
             <button
-              type="button"
-              className="group flex items-center justify-center gap-4 w-full py-5 border border-[#B88932] text-white hover:text-[#B88932] shadow-[0_0_15px_rgba(184,137,50,0.4)] hover:shadow-[0_0_25px_rgba(184,137,50,0.7)] transition-all duration-300 rounded-sm mt-2"
+              type="submit"
+              className="group flex items-center justify-center gap-4 w-full py-5 border border-[#B88932] text-white hover:text-[#B88932] shadow-[0_0_15px_rgba(184,137,50,0.4)] hover:shadow-[0_0_25px_rgba(184,137,50,0.7)] transition-all duration-300 rounded-sm mt-2 cursor-pointer"
               style={{ backgroundColor: "#B88932" }}
               onMouseEnter={(e) =>
                 (e.currentTarget.style.backgroundColor = "#FFFFFF")

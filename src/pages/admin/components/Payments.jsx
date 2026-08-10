@@ -23,9 +23,10 @@ import {
 const GOLD = '#d99a3f';
 
 /* ─────────────────────── Avatar ─────────────────────── */
-function Avatar({ name, size = 32 }) {
-  const hue = (name.charCodeAt(0) * 47) % 360;
-  const initials = name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+function Avatar({ name = 'U', size = 32 }) {
+  const safeName = name || 'U';
+  const hue = (safeName.charCodeAt(0) * 47) % 360;
+  const initials = safeName.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   return (
     <div
       style={{

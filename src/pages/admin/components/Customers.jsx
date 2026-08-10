@@ -34,10 +34,11 @@ const SAMPLE_AVATAR_PHOTOS = [
   'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&auto=format&fit=crop&q=60',
 ];
 
-function Avatar({ name, idx = 0, size = 32 }) {
+function Avatar({ name = 'U', idx = 0, size = 32 }) {
   const [imgError, setImgError] = useState(false);
-  const hue = (name.charCodeAt(0) * 47) % 360;
-  const initials = name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+  const safeName = name || 'U';
+  const hue = (safeName.charCodeAt(0) * 47) % 360;
+  const initials = safeName.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   const photo = SAMPLE_AVATAR_PHOTOS[idx % SAMPLE_AVATAR_PHOTOS.length];
 
   if (!imgError) {

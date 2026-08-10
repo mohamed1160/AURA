@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -12,11 +12,13 @@ import {
   Star,
   Image as ImageIcon,
   Bell,
+  MessageSquare,
   Settings,
   LogOut,
   X,
 } from 'lucide-react';
 import { useAdminStore } from '../../../store/useAdminStore';
+import { useAuthStore } from '../../../store/useAuthStore';
 
 const NAV_ITEMS = [
   { to: '/admin', label: 'Overview',       icon: LayoutDashboard, end: true },
@@ -31,22 +33,30 @@ const NAV_ITEMS = [
   { to: '/admin/reviews',       label: 'Reviews',       icon: Star },
   { to: '/admin/banners',       label: 'Banners',       icon: ImageIcon },
   { to: '/admin/notifications', label: 'Notifications', icon: Bell, badgeKey: 'pendingNotifications' },
+  { to: '/admin/messages',      label: 'Messages',      icon: MessageSquare },
   { to: '/admin/settings',      label: 'Settings',      icon: Settings },
 ];
 
 export default function Sidebar({ stats = {}, mobileSidebarOpen, setMobileSidebarOpen, isMobile }) {
   const { sidebarCollapsed } = useAdminStore();
+  const navigate = useNavigate();
+  const logout = useAuthStore((state) => state.logout);
 
   const isVisible = isMobile ? mobileSidebarOpen : true;
   const width     = isMobile ? 260 : sidebarCollapsed ? 72 : 260;
   const collapsed = !isMobile && sidebarCollapsed;
 
+  const handleLogout = () => {
+    logout();
+    navigate('/');
+  };
+
   return (
     <aside
       className="fixed left-0 flex flex-col z-40 transition-all duration-200"
       style={{
-        top: 'var(--site-navbar-height)',
-        height: 'calc(100vh - var(--site-navbar-height))',
+        top: 0,
+        height: '100vh',
         width,
         background: 'var(--admin-sidebar-bg)',
         borderRight: '1px solid var(--admin-sidebar-border)',
@@ -130,7 +140,8 @@ export default function Sidebar({ stats = {}, mobileSidebarOpen, setMobileSideba
       <div className="px-3 py-4 shrink-0" style={{ borderTop: '1px solid var(--admin-sidebar-border)' }}>
         <button
           type="button"
-          className="flex items-center gap-3 w-full px-3 py-2.5 rounded-[10px] text-sm hover:bg-white/5 transition-colors"
+          onClick={handleLogout}
+          className="flex items-center gap-3 w-full px-3 py-2.5 rounded-[10px] text-sm hover:bg-white/5 transition-colors cursor-pointer"
           style={{ color: 'var(--admin-sidebar-text)' }}
         >
           <LogOut size={18} strokeWidth={1.8} className="shrink-0" />

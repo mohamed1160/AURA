@@ -43,14 +43,15 @@ function Sparkline({ color = '#5b8def' }) {
 }
 
 /* ─────────────────────── Customer Avatar ─────────────────────── */
-function Avatar({ name, size = 30 }) {
-  const initials = name
+function Avatar({ name = 'U', size = 30 }) {
+  const safeName = name || 'U';
+  const initials = safeName
     .split(' ')
     .map((w) => w[0])
     .slice(0, 2)
     .join('')
     .toUpperCase();
-  const hue = (name.charCodeAt(0) * 47) % 360;
+  const hue = (safeName.charCodeAt(0) * 47) % 360;
   return (
     <div
       className="flex items-center justify-center rounded-full font-semibold shrink-0 select-none"

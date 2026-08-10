@@ -1,12 +1,15 @@
 import { useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { ShieldCheck } from 'lucide-react';
 import { useAuthStore } from '../../../store/useAuthStore';
 
 export default function UserMenu({ isOpen, onClose }) {
   const { user, isAuthenticated, logout } = useAuthStore();
   const navigate = useNavigate();
   const menuRef = useRef(null);
+
+  const isAdmin = isAuthenticated && user && (user.role === 'admin' || user.email?.toLowerCase() === 'admin@gmail.com');
 
   // Close when clicking outside
   useEffect(() => {
@@ -41,7 +44,6 @@ export default function UserMenu({ isOpen, onClose }) {
       await logout();
       navigate('/');
     } catch (err) {
-      // already handled in store mostly, but safety catch
       navigate('/');
     }
   };
@@ -61,13 +63,33 @@ export default function UserMenu({ isOpen, onClose }) {
             <>
               {/* Authenticated User Header */}
               <div className="p-4 border-b border-[#ECE6DD]/50 bg-[#FAF7F2]/50">
-                <p className="font-bold text-[#2C2C2C] text-sm">{user?.firstName} {user?.lastName}</p>
+                <div className="flex items-center justify-between">
+                  <p className="font-bold text-[#2C2C2C] text-sm">{user?.firstName} {user?.lastName}</p>
+                  {isAdmin && (
+                    <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 bg-[#C89A3D] text-white rounded-full">
+                      Admin
+                    </span>
+                  )}
+                </div>
                 <p className="text-xs text-[#777777] truncate">{user?.email}</p>
               </div>
+
               <div className="flex flex-col py-2">
+                {/* Admin Dashboard link (Only for Admin) */}
+                {isAdmin && (
+                  <Link 
+                    to="/admin" 
+                    onClick={onClose} 
+                    className="px-4 py-2.5 text-xs font-bold text-[#C89A3D] bg-[#C89A3D]/10 hover:bg-[#C89A3D] hover:text-white transition-all flex items-center gap-2 border-b border-[#ECE6DD]/50"
+                  >
+                    <ShieldCheck size={16} />
+                    Admin Dashboard
+                  </Link>
+                )}
+
                 <Link to="/account" onClick={onClose} className="px-4 py-2.5 text-xs text-[#3D2B0E] hover:bg-[#FAF7F2] hover:text-[#C89A3D] transition-colors">My Account</Link>
                 <Link to="/account/orders" onClick={onClose} className="px-4 py-2.5 text-xs text-[#3D2B0E] hover:bg-[#FAF7F2] hover:text-[#C89A3D] transition-colors">My Orders</Link>
-                <Link to="/account/wishlist" onClick={onClose} className="px-4 py-2.5 text-xs text-[#3D2B0E] hover:bg-[#FAF7F2] hover:text-[#C89A3D] transition-colors">Wishlist</Link>
+                <Link to="/wishlist" onClick={onClose} className="px-4 py-2.5 text-xs text-[#3D2B0E] hover:bg-[#FAF7F2] hover:text-[#C89A3D] transition-colors">Wishlist</Link>
                 <Link to="/account/notifications" onClick={onClose} className="px-4 py-2.5 text-xs text-[#3D2B0E] hover:bg-[#FAF7F2] hover:text-[#C89A3D] transition-colors">Notifications</Link>
                 <Link to="/account/settings" onClick={onClose} className="px-4 py-2.5 text-xs text-[#3D2B0E] hover:bg-[#FAF7F2] hover:text-[#C89A3D] transition-colors">Settings</Link>
                 <div className="h-px bg-[#ECE6DD]/50 my-1"></div>

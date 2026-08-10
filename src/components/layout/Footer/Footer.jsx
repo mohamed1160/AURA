@@ -29,7 +29,7 @@ const FOOTER_COLUMNS = [
   {
     title: 'Shop',
     links: [
-      { label: 'All Products', href: '/products' },
+      { label: 'All Products', href: '/shop' },
       { label: 'New Arrivals', href: '/new-arrivals' },
       { label: 'Best Sellers', href: '/best-sellers' },
       { label: 'Polo', href: '/collections/Polo' },
@@ -52,42 +52,42 @@ const FOOTER_COLUMNS = [
         label: 'FAQs',
         modal: {
           title: 'FAQs',
-          content: 'هنا تقدر تحط الأسئلة الشائعة الخاصة بالمتجر، زي مواعيد التوصيل، طرق الدفع المتاحة، وسياسة الاستبدال.',
+          content: 'Here you can find all frequently asked questions regarding shipping, payment options, and return policies.',
         },
       },
       {
         label: 'Shipping & Delivery',
         modal: {
           title: 'Shipping & Delivery',
-          content: 'التوصيل بياخد من 2 لـ 5 أيام عمل داخل القاهرة والجيزة، ومن 4 لـ 7 أيام لباقي المحافظات. الشحن مجاني للطلبات أكتر من 1500 جنيه.',
+          content: 'Delivery takes 2 to 5 business days across Cairo & Giza, and 4 to 7 business days for all other governorates. Free shipping on orders over 1500 EGP.',
         },
       },
       {
         label: 'Returns & Exchanges',
         modal: {
           title: 'Returns & Exchanges',
-          content: 'تقدر ترجع أو تستبدل أي منتج خلال 14 يوم من تاريخ الاستلام، بشرط إن المنتج يكون في حالته الأصلية وملوش أي علامات استخدام.',
+          content: 'You can return or exchange any item within 14 days of delivery, provided the item is in its original unworn condition.',
         },
       },
       {
         label: 'Size Guide',
         modal: {
           title: 'Size Guide',
-          content: 'جدول المقاسات بيختلف حسب نوع المنتج. للتيشيرتات والهوديز، قيس أعرض نقطة في الصدر وقارنها بجدول المقاسات الموجود في صفحة كل منتج.',
+          content: 'Please refer to the size guide available on each product page for chest and length measurements.',
         },
       },
       {
         label: 'Track Your Order',
         modal: {
           title: 'Track Your Order',
-          content: 'تقدر تتابع حالة طلبك من صفحة "طلباتي" بعد تسجيل الدخول، أو من خلال رقم التتبع اللي بيوصلك على الإيميل بعد الشحن.',
+          content: 'You can track your order status from your My Account page or via the tracking link sent to your email after dispatch.',
         },
       },
       {
         label: 'Contact Us',
         modal: {
           title: 'Contact Us',
-          content: 'تقدر تتواصل معانا عبر الإيميل support@aura.com أو رقم الهاتف +20 123 456 7890، من السبت للخميس، من 9 صباحًا لـ 9 مساءً.',
+          content: 'Reach out to us via email at support@aura.com or call +20 123 456 7890, Mon-Sat from 9:00 AM to 9:00 PM.',
         },
       },
     ],
@@ -99,7 +99,7 @@ const FOOTER_COLUMNS = [
       { label: 'Journal', href: '/journal' },
       { label: 'Careers', href: '/careers' },
       { label: 'Privacy Policy', href: '/privacy-policy' },
-      { label: 'Terms & Conditions', href: '/terms' },
+      { label: 'Terms & Conditions', href: '/terms-conditions' },
     ],
   },
 ]

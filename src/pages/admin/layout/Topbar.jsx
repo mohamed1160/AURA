@@ -12,7 +12,7 @@ export default function Topbar({ mobileSidebarOpen, setMobileSidebarOpen, isMobi
     <header
       className="sticky z-30 flex items-center justify-between gap-3 h-[72px] px-6"
       style={{
-        top: 'var(--site-navbar-height)',
+        top: 0,
         background: 'var(--admin-bg-secondary)',
         borderBottom: '1px solid var(--admin-border)',
         fontFamily: 'var(--admin-font)',

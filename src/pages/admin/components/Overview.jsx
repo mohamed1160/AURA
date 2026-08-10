@@ -373,9 +373,10 @@ function PeriodDropdown({ periods, selected, onChange }) {
 /* ═══════════════════════════════════════════════════════════
    SHARED SUB-COMPONENTS
    ═══════════════════════════════════════════════════════════ */
-function Avatar({ name, size = 32 }) {
-  const initials = name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
-  const hue = (name.charCodeAt(0) * 47) % 360;
+function Avatar({ name = 'U', size = 32 }) {
+  const safeName = name || 'U';
+  const initials = safeName.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  const hue = (safeName.charCodeAt(0) * 47) % 360;
   return (
     <div
       className="flex items-center justify-center rounded-full font-semibold shrink-0 select-none"

@@ -17,17 +17,19 @@ export default function FeaturedCollectionsSection() {
     <section className="relative z-10  bg-white py-12 lg:py-16 px-4 lg:px-10 border border-transparent">
       {/* Section Title */}
       <div className="flex flex-col items-center text-center mb-8 lg:mb-10">
-        <h2 className="font-['Cinzel'] text-[1.4rem] lg:text-[1.9rem] font-semibold tracking-[0.08em] uppercase text-[var(--color-gold)]">
-          Featured Collections
-        </h2>
+        <Link to="/collections" className="group flex flex-col items-center">
+          <h2 className="font-['Cinzel'] text-[1.4rem] lg:text-[1.9rem] font-semibold tracking-[0.08em] uppercase text-[var(--color-gold)] group-hover:opacity-80 transition-opacity">
+            Featured Collections
+          </h2>
 
-        <div className="mt-3 flex items-center gap-2 w-[110px]">
-          <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[var(--color-gold-light)] to-transparent" />
-          <span className="flex h-4 w-4 items-center justify-center flex-shrink-0">
-            <img src={dividerIcon} alt="divider icon" className="w-full h-auto object-contain" />
-          </span>
-          <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[var(--color-gold-light)] to-transparent" />
-        </div>
+          <div className="mt-3 flex items-center gap-2 w-[110px]">
+            <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[var(--color-gold-light)] to-transparent" />
+            <span className="flex h-4 w-4 items-center justify-center flex-shrink-0">
+              <img src={dividerIcon} alt="divider icon" className="w-full h-auto object-contain" />
+            </span>
+            <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[var(--color-gold-light)] to-transparent" />
+          </div>
+        </Link>
       </div>
 
       {/* Collections Grid */}
@@ -35,7 +37,7 @@ export default function FeaturedCollectionsSection() {
         {COLLECTIONS.map((item) => (
           <Link
             key={item.id}
-            to={item.link}
+            to="/collections"
             className="group relative aspect-square overflow-hidden rounded-sm block"
           >
             {/* Image (or temp placeholder until real assets are added) */}

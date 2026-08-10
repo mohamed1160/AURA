@@ -1,10 +1,16 @@
-import { Mail, User, Phone, MapPin, Building, Hash, StickyNote } from 'lucide-react';
+import { Mail, User, Phone, MapPin, Building, Hash, Truck } from 'lucide-react';
+import { GOVERNORATE_RATES, calculateShippingFee } from '../../utils/shippingRates';
+import { formatCurrency } from '../../utils/formatCurrency';
 
-export default function ShippingForm({ register, errors }) {
+export default function ShippingForm({ register, errors, watch, cart }) {
   const inputClass = "w-full h-12 pl-11 pr-4 bg-[#FAF7F2] border rounded-xl text-[13px] outline-none transition-colors";
   
+  const selectedGov = watch ? watch("shipping.governorate") : "";
+  const subtotal = (cart || []).reduce((sum, item) => sum + ((item?.price || 0) * (item?.quantity || 1)), 0);
+  const shippingInfo = calculateShippingFee(selectedGov, subtotal);
+
   return (
-    <div className="bg-white rounded-[32px] p-6 lg:p-10 shadow-[0_20px_60px_rgba(0,0,0,0.04)] mb-8">
+    <div className="bg-white rounded-[32px] p-6 lg:p-10 shadow-[0_20px_60px_rgba(0,0,0,0.04)] mb-8 font-[family-name:var(--font-sans)]">
       <h2 className="text-[14px] font-bold tracking-[0.2em] uppercase text-[#2C2C2C] mb-8 pb-4 border-b border-[#ECE6DD]">
         Contact Information
       </h2>
@@ -55,7 +61,7 @@ export default function ShippingForm({ register, errors }) {
             <input 
               {...register("shipping.phone")}
               type="tel" 
-              placeholder="01 2345 6789" 
+              placeholder="0123456789" 
               className={`${inputClass} ${errors.shipping?.phone ? 'border-red-500' : 'border-[#ECE6DD] focus:border-[#C89A3D]'}`} 
             />
           </div>
@@ -90,6 +96,7 @@ export default function ShippingForm({ register, errors }) {
           {errors.shipping?.city && <p className="text-red-500 text-[11px] mt-1">{errors.shipping.city.message}</p>}
         </div>
 
+        {/* Governorate Select Dropdown with Rates */}
         <div className="relative">
           <label className="block text-[11px] font-bold text-[#777777] uppercase tracking-wider mb-2">Governorate *</label>
           <div className="relative">
@@ -99,37 +106,29 @@ export default function ShippingForm({ register, errors }) {
               className={`${inputClass} ${errors.shipping?.governorate ? 'border-red-500' : 'border-[#ECE6DD] focus:border-[#C89A3D]'} appearance-none cursor-pointer`}
             >
               <option value="">Select governorate</option>
-              <option value="Alexandria">Alexandria</option>
-              <option value="Aswan">Aswan</option>
-              <option value="Asyut">Asyut</option>
-              <option value="Beheira">Beheira</option>
-              <option value="Beni Suef">Beni Suef</option>
-              <option value="Cairo">Cairo</option>
-              <option value="Dakahlia">Dakahlia</option>
-              <option value="Damietta">Damietta</option>
-              <option value="Faiyum">Faiyum</option>
-              <option value="Gharbia">Gharbia</option>
-              <option value="Giza">Giza</option>
-              <option value="Ismailia">Ismailia</option>
-              <option value="Kafr El Sheikh">Kafr El Sheikh</option>
-              <option value="Luxor">Luxor</option>
-              <option value="Matrouh">Matrouh</option>
-              <option value="Minya">Minya</option>
-              <option value="Monufia">Monufia</option>
-              <option value="New Valley">New Valley</option>
-              <option value="North Sinai">North Sinai</option>
-              <option value="Port Said">Port Said</option>
-              <option value="Qalyubia">Qalyubia</option>
-              <option value="Qena">Qena</option>
-              <option value="Red Sea">Red Sea</option>
-              <option value="Sharqia">Sharqia</option>
-              <option value="Sohag">Sohag</option>
-              <option value="South Sinai">South Sinai</option>
-              <option value="Suez">Suez</option>
-              <option value="Outside Egypt">Outside Egypt / International</option>
+              {Object.entries(GOVERNORATE_RATES).map(([key, data]) => (
+                <option key={key} value={key}>
+                  {key} — {data.rate} EGP
+                </option>
+              ))}
             </select>
           </div>
           {errors.shipping?.governorate && <p className="text-red-500 text-[11px] mt-1">{errors.shipping.governorate.message}</p>}
+
+          {/* Dynamic Shipping Rate Notice */}
+          {selectedGov && (
+            <div className="mt-2.5 p-3 bg-[#FAF7F2] border border-[#C89A3D]/30 rounded-xl flex items-center justify-between text-[11px]">
+              <div className="flex items-center gap-2 text-[#2C2C2C]">
+                <Truck size={14} className="text-[#C89A3D]" />
+                <span>Shipping fee for {selectedGov}:</span>
+              </div>
+              {shippingInfo.isFree ? (
+                <span className="font-bold text-[#10B981]">FREE 🚚 (Minimum reached)</span>
+              ) : (
+                <span className="font-bold text-[#C89A3D]">{formatCurrency(shippingInfo.fee)}</span>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="relative md:col-span-2">

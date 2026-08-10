@@ -1,7 +1,7 @@
-import { useState, useRef } from 'react'
+import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Search, User, ShoppingBag, Menu, X, Bell } from 'lucide-react'
+import { Search, User, ShoppingBag, Menu, X, Bell, ShieldCheck } from 'lucide-react'
 import { useShopStore } from '../../../store/useShopStore'
 import { useAuthStore } from '../../../store/useAuthStore'
 import logoImg from '../../../assets/images/aura-logo.png'
@@ -19,12 +19,23 @@ const NAV_LINKS = [
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false)
+  const [isSearchOpen, setIsSearchOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault()
+    if (!searchQuery.trim()) return
+    setIsSearchOpen(false)
+    window.location.href = `/shop?search=${encodeURIComponent(searchQuery)}`
+  }
 
   const cart = useShopStore((state) => state.cart);
   const validCart = cart ? cart.filter(item => item && typeof item.price === 'number') : [];
   const cartCount = validCart.reduce((total, item) => total + (item.quantity || 1), 0);
 
   const { isAuthenticated, user, isLoading } = useAuthStore();
+
+  const isAdmin = isAuthenticated && user && (user.role === 'admin' || user.email?.toLowerCase() === 'admin@gmail.com');
   
   // Dummy notification count for authenticated users
   const unreadNotifications = 3; 
@@ -91,10 +102,50 @@ export default function Navbar() {
       {/* Action Icons */}
       <div className="flex items-center gap-2 md:gap-4">
         
+        {/* Admin Dashboard Button (Only visible to Admin) */}
+        {isAdmin && (
+          <NavLink
+            to="/admin"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#C89A3D]/15 hover:bg-[#C89A3D] text-[#C89A3D] hover:text-white border border-[#C89A3D]/50 rounded-full text-[0.65rem] font-bold tracking-wider uppercase transition-all duration-300 shadow-sm"
+          >
+            <ShieldCheck size={14} />
+            <span>Dashboard</span>
+          </NavLink>
+        )}
+
         {/* Search */}
-        <button aria-label="Search" className="relative w-9 h-9 flex items-center justify-center text-[#3D2B0E] hover:text-[#B8924A] transition-colors duration-200">
-          <Search size={18} strokeWidth={1.5} />
-        </button>
+        <div className="relative">
+          <button
+            type="button"
+            aria-label="Search"
+            onClick={() => setIsSearchOpen(!isSearchOpen)}
+            className="relative w-9 h-9 flex items-center justify-center text-[#3D2B0E] hover:text-[#B8924A] transition-colors duration-200 cursor-pointer"
+          >
+            <Search size={18} strokeWidth={1.5} />
+          </button>
+
+          {isSearchOpen && (
+            <form
+              onSubmit={handleSearchSubmit}
+              className="absolute right-0 top-12 w-72 bg-white p-3 rounded-2xl shadow-xl border border-[#D4C4A0]/60 flex items-center gap-2 z-50"
+            >
+              <input
+                type="text"
+                autoFocus
+                placeholder="Search products, hoodies, tees..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full text-xs px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-800 focus:outline-none focus:border-[#B8924A]"
+              />
+              <button
+                type="submit"
+                className="px-3 py-2 bg-[#B8924A] text-white text-xs font-bold rounded-xl hover:bg-[#a37d38] cursor-pointer shrink-0"
+              >
+                Go
+              </button>
+            </form>
+          )}
+        </div>
 
         {/* Notifications (Auth Only) */}
         {isAuthenticated && (
@@ -159,6 +210,18 @@ export default function Navbar() {
             className="md:hidden absolute top-16 left-0 right-0 bg-white/95 backdrop-blur-sm border-b border-[#D4C4A0]/40 overflow-hidden"
           >
             <ul className="flex flex-col px-4 py-4 gap-1">
+              {isAdmin && (
+                <li className="mb-2">
+                  <NavLink
+                    to="/admin"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center gap-2 py-2.5 px-3 rounded-xl bg-[#C89A3D] text-white font-bold text-[0.8rem] tracking-[0.14em] uppercase shadow-sm"
+                  >
+                    <ShieldCheck size={16} />
+                    Admin Dashboard
+                  </NavLink>
+                </li>
+              )}
               {NAV_LINKS.map(({ to, label }) => (
                 <li key={to}>
                   <NavLink

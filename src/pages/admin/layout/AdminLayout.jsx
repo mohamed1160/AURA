@@ -19,26 +19,11 @@ export default function AdminLayout() {
     return () => document.documentElement.removeAttribute('data-admin-theme');
   }, [theme]);
 
-  /* ── Track site navbar height ── */
+  /* ── Set site navbar height to 0 for standalone admin layout ── */
   useEffect(() => {
-    const navbarEl = document.getElementById('site-navbar');
-    if (!navbarEl) return;
-
-    const updateHeight = () => {
-      document.documentElement.style.setProperty(
-        '--site-navbar-height',
-        `${navbarEl.offsetHeight}px`
-      );
-    };
-
-    updateHeight();
-    const resizeObserver = new ResizeObserver(updateHeight);
-    resizeObserver.observe(navbarEl);
-    window.addEventListener('resize', updateHeight);
-
+    document.documentElement.style.setProperty('--site-navbar-height', '0px');
     return () => {
-      resizeObserver.disconnect();
-      window.removeEventListener('resize', updateHeight);
+      document.documentElement.style.removeProperty('--site-navbar-height');
     };
   }, []);
 
@@ -69,7 +54,7 @@ export default function AdminLayout() {
       {isMobile && mobileSidebarOpen && (
         <div
           className="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm"
-          style={{ top: 'var(--site-navbar-height)' }}
+          style={{ top: 0 }}
           onClick={() => setMobileSidebarOpen(false)}
         />
       )}
@@ -79,7 +64,7 @@ export default function AdminLayout() {
         className="admin-main"
         style={{
           marginLeft: effectiveSidebarWidth,
-          marginTop: 'var(--site-navbar-height)',
+          marginTop: 0,
         }}
       >
         <Topbar

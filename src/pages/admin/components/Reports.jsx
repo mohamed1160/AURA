@@ -1,172 +1,1092 @@
-import { useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
-  ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell,
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  BarChart,
+  Bar,
+  PieChart,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  Tooltip,
 } from 'recharts';
-import { TrendingUp, ShoppingCart, Users, DollarSign } from 'lucide-react';
+import {
+  DollarSign,
+  ShoppingBag,
+  Users,
+  ShoppingCart,
+  TrendingUp,
+  Download,
+  Filter,
+  Calendar,
+  Info,
+  ArrowRight,
+  Sparkles,
+  Package,
+  RotateCcw as RefundIcon,
+  Percent,
+  X,
+  Globe,
+  Share2,
+  Tag,
+  CheckCircle,
+  BarChart3,
+  Layers,
+  ArrowUpRight,
+  UserCheck,
+  UserPlus,
+  Repeat,
+} from 'lucide-react';
 import { getAdminData } from '../../../services/adminMockData';
 
-const COLORS = ['#5b8def','#2fbf82','#7c6ef2','#f0a45c','#f0605c'];
+// ── Data Generators ──
+const generateDailyRevenueData = (grain = 'Daily') => {
+  if (grain === 'Weekly') {
+    return [
+      { date: 'Week 1 (May 1-7)', sales: 98000 },
+      { date: 'Week 2 (May 8-14)', sales: 112000 },
+      { date: 'Week 3 (May 15-21)', sales: 104000 },
+      { date: 'Week 4 (May 22-31)', sales: 135000 },
+    ];
+  }
+  if (grain === 'Monthly') {
+    return [
+      { date: 'Jan 2024', sales: 180000 },
+      { date: 'Feb 2024', sales: 210000 },
+      { date: 'Mar 2024', sales: 245000 },
+      { date: 'Apr 2024', sales: 227000 },
+      { date: 'May 2024', sales: 286450 },
+    ];
+  }
+  return [
+    { date: 'May 1', sales: 12000 },
+    { date: 'May 3', sales: 19500 },
+    { date: 'May 6', sales: 17200 },
+    { date: 'May 8', sales: 24000 },
+    { date: 'May 11', sales: 21000 },
+    { date: 'May 13', sales: 32000 },
+    { date: 'May 16', sales: 26000 },
+    { date: 'May 18', sales: 29000 },
+    { date: 'May 21', sales: 24000 },
+    { date: 'May 23', sales: 36000 },
+    { date: 'May 26', sales: 42000 },
+    { date: 'May 28', sales: 34000 },
+    { date: 'May 31', sales: 45000 },
+  ];
+};
 
-function Panel({ title, children, className = '' }) {
-  return (
-    <div
-      className={`rounded-[14px] p-5 ${className}`}
-      style={{ background: 'var(--admin-bg-secondary)', border: '1px solid var(--admin-border)', boxShadow: 'var(--admin-shadow-sm)', fontFamily: 'var(--admin-font)' }}
-    >
-      <h3 className="text-sm font-semibold mb-4" style={{ color: 'var(--admin-text)' }}>{title}</h3>
-      {children}
-    </div>
-  );
-}
+const generateDailyOrdersData = (grain = 'Daily') => {
+  if (grain === 'Weekly') {
+    return [
+      { date: 'Week 1', orders: 280 },
+      { date: 'Week 2', orders: 320 },
+      { date: 'Week 3', orders: 295 },
+      { date: 'Week 4', orders: 353 },
+    ];
+  }
+  if (grain === 'Monthly') {
+    return [
+      { date: 'Jan', orders: 810 },
+      { date: 'Feb', orders: 940 },
+      { date: 'Mar', orders: 1100 },
+      { date: 'Apr', orders: 1050 },
+      { date: 'May', orders: 1248 },
+    ];
+  }
+  return [
+    { date: 'May 1', orders: 40 },
+    { date: 'May 3', orders: 85 },
+    { date: 'May 6', orders: 62 },
+    { date: 'May 8', orders: 78 },
+    { date: 'May 11', orders: 54 },
+    { date: 'May 13', orders: 92 },
+    { date: 'May 16', orders: 71 },
+    { date: 'May 18', orders: 83 },
+    { date: 'May 21', orders: 65 },
+    { date: 'May 23', orders: 98 },
+    { date: 'May 26', orders: 110 },
+    { date: 'May 28', orders: 88 },
+    { date: 'May 31', orders: 124 },
+  ];
+};
 
-function Stat({ label, value, icon: Icon, color }) {
-  return (
-    <div className="rounded-[14px] p-4 flex items-center gap-4"
-      style={{ background: 'var(--admin-bg-secondary)', border: '1px solid var(--admin-border)', boxShadow: 'var(--admin-shadow-sm)' }}>
-      <div className="w-10 h-10 rounded-[10px] flex items-center justify-center"
-        style={{ background: `var(--admin-${color}-bg)`, color: `var(--admin-${color})` }}>
-        <Icon size={18} strokeWidth={1.8} />
-      </div>
-      <div>
-        <p className="text-[11px]" style={{ color: 'var(--admin-text-secondary)' }}>{label}</p>
-        <p className="text-lg font-semibold" style={{ color: 'var(--admin-text)' }}>{value}</p>
-      </div>
-    </div>
-  );
-}
+const SALES_CHANNELS = [
+  { name: 'Direct', value: 45.2, visitors: '42,500', revenue: 129475, growth: '+28.4%', color: '#7C3AED' },
+  { name: 'Organic Search', value: 26.8, visitors: '24,100', revenue: 76768, growth: '+19.2%', color: '#D97706' },
+  { name: 'Social Media', value: 15.6, visitors: '18,300', revenue: 44686, growth: '+34.1%', color: '#10B981' },
+  { name: 'Referral', value: 7.2, visitors: '6,400', revenue: 20624, growth: '+12.5%', color: '#EF4444' },
+  { name: 'Email', value: 5.2, visitors: '4,800', revenue: 14895, growth: '+8.9%', color: '#3B82F6' },
+];
+
+const SALES_BY_CATEGORY = [
+  { category: 'T-Shirts', revenue: 86430, orders: 398, percentage: 30.2, unitsSold: 480, growth: '+24.5%' },
+  { category: 'Polos', revenue: 64250, orders: 276, percentage: 22.4, unitsSold: 310, growth: '+18.2%' },
+  { category: 'Hoodies', revenue: 48310, orders: 198, percentage: 16.9, unitsSold: 215, growth: '+15.7%' },
+  { category: 'Accessories', revenue: 35120, orders: 156, percentage: 12.3, unitsSold: 190, growth: '+31.0%' },
+  { category: 'Jackets', revenue: 27680, orders: 120, percentage: 9.7, unitsSold: 135, growth: '+11.4%' },
+  { category: 'Footwear', revenue: 18660, orders: 100, percentage: 6.5, unitsSold: 110, growth: '+9.8%' },
+  { category: 'Bags', revenue: 6000, orders: 50, percentage: 2.0, unitsSold: 55, growth: '+5.2%' },
+];
+
+const TOP_PRODUCTS = [
+  {
+    sku: 'AUR-TS-001',
+    name: 'AURA Pharaoh T-Shirt',
+    category: 'T-Shirts',
+    price: 450,
+    revenue: 25430,
+    unitsSold: 125,
+    conversion: '3.4%',
+    image: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=100&auto=format&fit=crop&q=80',
+  },
+  {
+    sku: 'AUR-PL-002',
+    name: 'AURA Ankh Polo',
+    category: 'Polos',
+    price: 650,
+    revenue: 18250,
+    unitsSold: 98,
+    conversion: '2.9%',
+    image: 'https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=100&auto=format&fit=crop&q=80',
+  },
+  {
+    sku: 'AUR-HD-003',
+    name: 'AURA Scarab Hoodie',
+    category: 'Hoodies',
+    price: 950,
+    revenue: 16890,
+    unitsSold: 87,
+    conversion: '2.5%',
+    image: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=100&auto=format&fit=crop&q=80',
+  },
+  {
+    sku: 'AUR-JK-005',
+    name: 'AURA Premium Jacket',
+    category: 'Jackets',
+    price: 1800,
+    revenue: 14750,
+    unitsSold: 64,
+    conversion: '2.1%',
+    image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=100&auto=format&fit=crop&q=80',
+  },
+  {
+    sku: 'AUR-CP-004',
+    name: 'AURA Horus Cap',
+    category: 'Accessories',
+    price: 250,
+    revenue: 9230,
+    unitsSold: 73,
+    conversion: '4.1%',
+    image: 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=100&auto=format&fit=crop&q=80',
+  },
+  {
+    sku: 'AUR-SW-006',
+    name: 'AURA Bastet Sweatshirt',
+    category: 'Sweatshirts',
+    price: 750,
+    revenue: 8400,
+    unitsSold: 45,
+    conversion: '2.7%',
+    image: 'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=100&auto=format&fit=crop&q=80',
+  },
+];
 
 export default function Reports() {
-  const { orders, customers, products, salesLastMonth } = getAdminData();
+  const adminData = getAdminData();
 
-  const paidOrders   = useMemo(() => orders.filter(o => o.paymentStatus === 'Paid'), [orders]);
-  const totalRevenue = useMemo(() => paidOrders.reduce((s, o) => s + o.total, 0), [paidOrders]);
-  const avgOrder     = useMemo(() => paidOrders.length ? Math.round(totalRevenue / paidOrders.length) : 0, [paidOrders, totalRevenue]);
+  // Filters & Interactivity
+  const [dateRange, setDateRange] = useState('May 1, 2024 - May 31, 2024');
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [revenueGrain, setRevenueGrain] = useState('Daily');
+  const [ordersGrain, setOrdersGrain] = useState('Daily');
 
-  /* Monthly bar data */
-  const monthlyData = useMemo(() => {
-    const map = {};
-    orders.forEach(o => {
-      const m = new Date(o.createdAt).toLocaleString('en-US', { month: 'short' });
-      map[m] = (map[m] || 0) + (o.paymentStatus === 'Paid' ? o.total : 0);
-    });
-    return Object.entries(map).map(([month, revenue]) => ({ month, revenue }));
-  }, [orders]);
+  // Modals state for "View full..." links
+  const [activeModal, setActiveModal] = useState(null); // 'traffic' | 'categories' | 'products' | 'customers'
 
-  /* Order status distribution */
-  const statusDist = useMemo(() => {
-    const map = {};
-    orders.forEach(o => { map[o.orderStatus] = (map[o.orderStatus] || 0) + 1; });
-    return Object.entries(map).map(([label, value]) => ({ label, value }));
-  }, [orders]);
+  // Toast
+  const [toastMessage, setToastMessage] = useState(null);
 
-  /* Top categories */
-  const catData = useMemo(() => {
-    const map = {};
-    products.forEach(p => { map[p.category] = (map[p.category] || 0) + p.soldCount; });
-    return Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, sold]) => ({ name, sold }));
-  }, [products]);
+  const triggerToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3000);
+  };
+
+  // Export CSV
+  const handleExportReport = () => {
+    const headers = ['Category', 'Revenue (EGP)', 'Orders', 'Percentage'];
+    const rows = SALES_BY_CATEGORY.map((c) => [c.category, c.revenue, c.orders, `${c.percentage}%`]);
+    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `AURA_Store_Performance_Report.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    triggerToast('Store Performance Report exported to CSV! 📥');
+  };
+
+  const revenueData = useMemo(() => generateDailyRevenueData(revenueGrain), [revenueGrain]);
+  const ordersData = useMemo(() => generateDailyOrdersData(ordersGrain), [ordersGrain]);
 
   return (
-    <div className="flex flex-col gap-6" style={{ fontFamily: 'var(--admin-font)' }}>
-      <div>
-        <h1 className="text-xl font-semibold" style={{ color: 'var(--admin-text)' }}>Reports & Analytics</h1>
-        <p className="text-sm mt-0.5" style={{ color: 'var(--admin-text-secondary)' }}>Overview of store performance metrics.</p>
+    <div className="flex flex-col gap-6 font-sans text-gray-800 relative">
+      {/* Toast Banner */}
+      {toastMessage && (
+        <div className="fixed bottom-6 right-6 z-50 bg-gray-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-gray-700 animate-bounce">
+          <Sparkles size={16} className="text-[#C89A3D]" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
+      {/* ── Header ── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="text-xs font-medium text-gray-400 mb-1">
+            Dashboard &gt; <span className="text-gray-700 font-semibold">Reports</span>
+          </div>
+          <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Reports</h1>
+          <p className="text-xs text-gray-500 mt-0.5">
+            Overview of your store performance
+          </p>
+        </div>
+
+        {/* Top Right Controls */}
+        <div className="flex items-center gap-2.5">
+          {/* Date Picker Button */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowDatePicker(!showDatePicker)}
+              className="flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors shadow-xs cursor-pointer"
+            >
+              <Calendar size={14} className="text-gray-400" />
+              <span>{dateRange}</span>
+            </button>
+
+            {showDatePicker && (
+              <div className="absolute top-11 right-0 z-40 bg-white border border-gray-200 p-4 rounded-2xl shadow-xl flex flex-col gap-3 min-w-[260px]">
+                <div className="flex items-center justify-between border-b pb-2">
+                  <span className="text-xs font-bold text-gray-800">Select Date Range</span>
+                  <button type="button" onClick={() => setShowDatePicker(false)} className="text-gray-400 hover:text-gray-600">
+                    ✕
+                  </button>
+                </div>
+                <div className="flex flex-col gap-2 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDateRange('May 1, 2024 - May 31, 2024');
+                      setShowDatePicker(false);
+                      triggerToast('Filtered for May 2024');
+                    }}
+                    className="p-2 text-left hover:bg-gray-50 rounded-lg text-gray-700 font-medium"
+                  >
+                    May 2024 (Current Month)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDateRange('Apr 1, 2024 - Apr 30, 2024');
+                      setShowDatePicker(false);
+                      triggerToast('Filtered for April 2024');
+                    }}
+                    className="p-2 text-left hover:bg-gray-50 rounded-lg text-gray-700 font-medium"
+                  >
+                    April 2024 (Last Month)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDateRange('Jan 1, 2024 - May 31, 2024');
+                      setShowDatePicker(false);
+                      triggerToast('Filtered for Year to Date');
+                    }}
+                    className="p-2 text-left hover:bg-gray-50 rounded-lg text-gray-700 font-medium"
+                  >
+                    Year to Date (YTD)
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Export Button */}
+          <button
+            type="button"
+            onClick={handleExportReport}
+            className="flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 shadow-xs transition-all cursor-pointer"
+          >
+            <Download size={14} />
+            <span>Export</span>
+          </button>
+
+          {/* Filters Button */}
+          <button
+            type="button"
+            onClick={() => triggerToast('Filters applied for May 2024 performance')}
+            className="flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 shadow-xs transition-all cursor-pointer"
+          >
+            <Filter size={14} />
+            <span>Filters</span>
+          </button>
+        </div>
       </div>
 
-      {/* Summary */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <Stat label="Total Revenue"    value={`EGP ${totalRevenue.toLocaleString()}`} icon={DollarSign}   color="green"  />
-        <Stat label="Total Orders"     value={orders.length}                           icon={ShoppingCart} color="blue"   />
-        <Stat label="Total Customers"  value={customers.length}                        icon={Users}        color="purple" />
-        <Stat label="Avg. Order Value" value={`EGP ${avgOrder.toLocaleString()}`}      icon={TrendingUp}   color="orange" />
+      {/* ── 5 Stat KPI Cards ── */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        {/* Card 1: Total Revenue */}
+        <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
+          <div className="flex items-center justify-between">
+            <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+              <DollarSign size={16} />
+            </div>
+            <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+              +25.8%
+            </span>
+          </div>
+          <div className="mt-3">
+            <span className="text-[11px] font-medium text-gray-400">Total Revenue</span>
+            <p className="text-xl font-extrabold text-gray-900 mt-0.5">EGP 286,450</p>
+            <p className="text-[10px] text-emerald-600 font-medium mt-1">+25.8% vs Apr 1 - Apr 30</p>
+          </div>
+          <div className="mt-2">
+            <svg className="w-full h-6 text-purple-500 stroke-current fill-none" viewBox="0 0 100 25">
+              <path d="M0,20 Q20,5 40,15 T80,5 T100,10" strokeWidth="2.5" strokeLinecap="round" />
+            </svg>
+          </div>
+        </div>
+
+        {/* Card 2: Total Orders */}
+        <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
+          <div className="flex items-center justify-between">
+            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <ShoppingBag size={16} />
+            </div>
+            <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+              +18.6%
+            </span>
+          </div>
+          <div className="mt-3">
+            <span className="text-[11px] font-medium text-gray-400">Total Orders</span>
+            <p className="text-2xl font-extrabold text-gray-900 mt-0.5">1,248</p>
+            <p className="text-[10px] text-emerald-600 font-medium mt-1">+18.6% vs Apr 1 - Apr 30</p>
+          </div>
+          <div className="mt-2">
+            <svg className="w-full h-6 text-emerald-500 stroke-current fill-none" viewBox="0 0 100 25">
+              <path d="M0,22 Q25,8 50,16 T85,4 T100,12" strokeWidth="2.5" strokeLinecap="round" />
+            </svg>
+          </div>
+        </div>
+
+        {/* Card 3: Total Customers */}
+        <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
+          <div className="flex items-center justify-between">
+            <div className="w-8 h-8 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center">
+              <Users size={16} />
+            </div>
+            <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+              +21.3%
+            </span>
+          </div>
+          <div className="mt-3">
+            <span className="text-[11px] font-medium text-gray-400">Total Customers</span>
+            <p className="text-2xl font-extrabold text-gray-900 mt-0.5">856</p>
+            <p className="text-[10px] text-emerald-600 font-medium mt-1">+21.3% vs Apr 1 - Apr 30</p>
+          </div>
+          <div className="mt-2">
+            <svg className="w-full h-6 text-amber-500 stroke-current fill-none" viewBox="0 0 100 25">
+              <path d="M0,15 Q30,22 55,8 T80,14 T100,5" strokeWidth="2.5" strokeLinecap="round" />
+            </svg>
+          </div>
+        </div>
+
+        {/* Card 4: Average Order Value */}
+        <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
+          <div className="flex items-center justify-between">
+            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+              <ShoppingCart size={16} />
+            </div>
+            <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+              +6.2%
+            </span>
+          </div>
+          <div className="mt-3">
+            <span className="text-[11px] font-medium text-gray-400">Average Order Value</span>
+            <p className="text-xl font-extrabold text-gray-900 mt-0.5">EGP 229.87</p>
+            <p className="text-[10px] text-emerald-600 font-medium mt-1">+6.2% vs Apr 1 - Apr 30</p>
+          </div>
+          <div className="mt-2">
+            <svg className="w-full h-6 text-blue-500 stroke-current fill-none" viewBox="0 0 100 25">
+              <path d="M0,18 Q20,8 45,14 T80,4 T100,10" strokeWidth="2.5" strokeLinecap="round" />
+            </svg>
+          </div>
+        </div>
+
+        {/* Card 5: Total Profit */}
+        <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
+          <div className="flex items-center justify-between">
+            <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+              <TrendingUp size={16} />
+            </div>
+            <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+              +24.1%
+            </span>
+          </div>
+          <div className="mt-3">
+            <span className="text-[11px] font-medium text-gray-400">Total Profit</span>
+            <p className="text-xl font-extrabold text-gray-900 mt-0.5">EGP 96,230</p>
+            <p className="text-[10px] text-emerald-600 font-medium mt-1">+24.1% vs Apr 1 - Apr 30</p>
+          </div>
+          <div className="mt-2">
+            <svg className="w-full h-6 text-rose-500 stroke-current fill-none" viewBox="0 0 100 25">
+              <path d="M0,20 Q25,6 50,15 T80,3 T100,12" strokeWidth="2.5" strokeLinecap="round" />
+            </svg>
+          </div>
+        </div>
       </div>
 
-      {/* Revenue trend + Order status */}
-      <div className="grid grid-cols-1 xl:grid-cols-[1.6fr_1fr] gap-5">
-        <Panel title="Revenue – Last 30 Days">
-          <ResponsiveContainer width="100%" height={240}>
-            <LineChart data={salesLastMonth} margin={{ top: 5, right: 5, left: -10, bottom: 0 }}>
-              <CartesianGrid vertical={false} stroke="var(--admin-border)" />
-              <XAxis dataKey="date" axisLine={false} tickLine={false}
-                tick={{ fontSize: 11, fill: 'var(--admin-text-secondary)', fontFamily: 'var(--admin-font)' }}
-                interval={4} />
-              <YAxis axisLine={false} tickLine={false} width={65}
-                tick={{ fontSize: 11, fill: 'var(--admin-text-secondary)', fontFamily: 'var(--admin-font)' }}
-                tickFormatter={v => `EGP ${(v/1000).toFixed(0)}K`} />
-              <Tooltip
-                contentStyle={{ background: 'var(--admin-bg-secondary)', border: '1px solid var(--admin-border)', borderRadius: 10, fontSize: 12, fontFamily: 'var(--admin-font)' }}
-                formatter={v => [`EGP ${v.toLocaleString()}`, 'Sales']}
-              />
-              <Line type="monotone" dataKey="sales" stroke="var(--admin-blue)" strokeWidth={2.5}
-                dot={false} activeDot={{ r: 4, strokeWidth: 0 }} />
-            </LineChart>
-          </ResponsiveContainer>
-        </Panel>
+      {/* ── Top Charts Row (3 Columns) ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Chart 1: Revenue Overview */}
+        <div className="lg:col-span-5 bg-white p-5 rounded-2xl border border-gray-100 shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between border-b border-gray-100 pb-3 mb-4">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-gray-900">
+              <span>Revenue Overview</span>
+              <Info size={13} className="text-gray-400 cursor-pointer" />
+            </div>
+            <select
+              value={revenueGrain}
+              onChange={(e) => {
+                setRevenueGrain(e.target.value);
+                triggerToast(`Revenue chart updated to ${e.target.value} view`);
+              }}
+              className="text-xs px-2.5 py-1.5 border border-gray-200 rounded-lg bg-gray-50 text-gray-700 cursor-pointer"
+            >
+              <option value="Daily">Daily</option>
+              <option value="Weekly">Weekly</option>
+              <option value="Monthly">Monthly</option>
+            </select>
+          </div>
 
-        <Panel title="Order Status Distribution">
-          <ResponsiveContainer width="100%" height={240}>
-            <PieChart>
-              <Pie data={statusDist} dataKey="value" nameKey="label"
-                innerRadius={55} outerRadius={85} paddingAngle={2} stroke="none">
-                {statusDist.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
-              </Pie>
-              <Tooltip
-                contentStyle={{ background: 'var(--admin-bg-secondary)', border: '1px solid var(--admin-border)', borderRadius: 10, fontSize: 12, fontFamily: 'var(--admin-font)' }}
-              />
-            </PieChart>
-          </ResponsiveContainer>
-          <div className="flex flex-wrap gap-2 mt-2">
-            {statusDist.map((s, i) => (
-              <span key={s.label} className="flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--admin-text-secondary)' }}>
-                <span className="w-2 h-2 rounded-full" style={{ background: COLORS[i % COLORS.length] }} />
-                {s.label} ({s.value})
-              </span>
+          <div className="flex items-baseline gap-2 mb-2">
+            <span className="text-2xl font-extrabold text-gray-900">EGP 286,450</span>
+            <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+              +25.8% vs Apr 1 - Apr 30
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 text-[11px] text-gray-500 mb-4">
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <span>Revenue (EGP)</span>
+          </div>
+
+          <div className="h-[220px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={revenueData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#D97706" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="#D97706" stopOpacity={0.0} />
+                  </linearGradient>
+                </defs>
+                <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#9CA3AF' }} />
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 10, fill: '#9CA3AF' }}
+                  tickFormatter={(v) => `${v / 1000}K`}
+                />
+                <Tooltip
+                  contentStyle={{ background: '#111827', border: 'none', borderRadius: 10, color: '#fff', fontSize: 12 }}
+                  formatter={(v) => [`EGP ${v.toLocaleString()}`, 'Revenue']}
+                />
+                <Area type="monotone" dataKey="sales" stroke="#D97706" strokeWidth={2.5} fillOpacity={1} fill="url(#colorRevenue)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Chart 2: Orders Overview */}
+        <div className="lg:col-span-4 bg-white p-5 rounded-2xl border border-gray-100 shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between border-b border-gray-100 pb-3 mb-4">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-gray-900">
+              <span>Orders Overview</span>
+              <Info size={13} className="text-gray-400 cursor-pointer" />
+            </div>
+            <select
+              value={ordersGrain}
+              onChange={(e) => {
+                setOrdersGrain(e.target.value);
+                triggerToast(`Orders chart updated to ${e.target.value} view`);
+              }}
+              className="text-xs px-2.5 py-1.5 border border-gray-200 rounded-lg bg-gray-50 text-gray-700 cursor-pointer"
+            >
+              <option value="Daily">Daily</option>
+              <option value="Weekly">Weekly</option>
+              <option value="Monthly">Monthly</option>
+            </select>
+          </div>
+
+          <div className="flex items-baseline gap-2 mb-2">
+            <span className="text-2xl font-extrabold text-gray-900">1,248</span>
+            <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+              +18.6% vs Apr 1 - Apr 30
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 text-[11px] text-gray-500 mb-4">
+            <span className="w-2.5 h-2.5 rounded-full bg-purple-600"></span>
+            <span>Orders</span>
+          </div>
+
+          <div className="h-[220px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={ordersData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#9CA3AF' }} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#9CA3AF' }} />
+                <Tooltip
+                  contentStyle={{ background: '#111827', border: 'none', borderRadius: 10, color: '#fff', fontSize: 12 }}
+                  formatter={(v) => [v, 'Orders']}
+                />
+                <Bar dataKey="orders" fill="#7C3AED" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Chart 3: Top Sales Channels */}
+        <div className="lg:col-span-3 bg-white p-5 rounded-2xl border border-gray-100 shadow-xs flex flex-col justify-between">
+          <div className="border-b border-gray-100 pb-3 mb-2">
+            <h3 className="text-xs font-bold text-gray-900">Top Sales Channels</h3>
+          </div>
+
+          <div className="relative h-[160px] w-full flex items-center justify-center my-2">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie data={SALES_CHANNELS} dataKey="value" nameKey="name" innerRadius={48} outerRadius={68} paddingAngle={3}>
+                  {SALES_CHANNELS.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip formatter={(v) => [`${v}%`, 'Share']} />
+              </PieChart>
+            </ResponsiveContainer>
+
+            {/* Donut Center Label */}
+            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+              <span className="text-[10px] text-gray-400 font-medium">Total</span>
+              <span className="text-sm font-extrabold text-gray-900">100%</span>
+            </div>
+          </div>
+
+          {/* Legend Table */}
+          <div className="flex flex-col gap-1.5 text-xs border-t border-gray-100 pt-3">
+            {SALES_CHANNELS.map((item) => (
+              <div key={item.name} className="flex items-center justify-between text-[11px]">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }}></span>
+                  <span className="text-gray-600 font-medium">{item.name}</span>
+                </div>
+                <span className="font-bold text-gray-900">{item.value}%</span>
+              </div>
             ))}
           </div>
-        </Panel>
+
+          {/* Interactive Link Button */}
+          <button
+            type="button"
+            onClick={() => setActiveModal('traffic')}
+            className="flex items-center gap-1.5 text-xs font-bold text-gray-800 hover:text-[#C89A3D] mt-3 pt-2 border-t border-gray-100 transition-colors cursor-pointer"
+          >
+            <span>View full traffic report</span>
+            <ArrowRight size={14} />
+          </button>
+        </div>
       </div>
 
-      {/* Monthly revenue bar + top categories */}
-      <div className="grid grid-cols-1 xl:grid-cols-[1.6fr_1fr] gap-5">
-        <Panel title="Monthly Revenue">
-          <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={monthlyData} margin={{ top: 5, right: 5, left: -10, bottom: 0 }}>
-              <CartesianGrid vertical={false} stroke="var(--admin-border)" />
-              <XAxis dataKey="month" axisLine={false} tickLine={false}
-                tick={{ fontSize: 11, fill: 'var(--admin-text-secondary)', fontFamily: 'var(--admin-font)' }} />
-              <YAxis axisLine={false} tickLine={false} width={65}
-                tick={{ fontSize: 11, fill: 'var(--admin-text-secondary)', fontFamily: 'var(--admin-font)' }}
-                tickFormatter={v => `${(v/1000).toFixed(0)}K`} />
-              <Tooltip
-                contentStyle={{ background: 'var(--admin-bg-secondary)', border: '1px solid var(--admin-border)', borderRadius: 10, fontSize: 12, fontFamily: 'var(--admin-font)' }}
-                formatter={v => [`EGP ${v.toLocaleString()}`, 'Revenue']}
-              />
-              <Bar dataKey="revenue" fill="var(--admin-blue)" radius={[5,5,0,0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </Panel>
+      {/* ── Middle Summary Grid (3 Columns) ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Sales by Category */}
+        <div className="lg:col-span-4 bg-white p-5 rounded-2xl border border-gray-100 shadow-xs flex flex-col justify-between">
+          <div>
+            <div className="flex items-center gap-1.5 text-xs font-bold text-gray-900 border-b border-gray-100 pb-3 mb-3">
+              <span>Sales by Category</span>
+              <Info size={13} className="text-gray-400 cursor-pointer" />
+            </div>
 
-        <Panel title="Top Categories by Sales">
-          <div className="flex flex-col gap-3 mt-2">
-            {catData.map((c, i) => {
-              const max = catData[0].sold;
-              const pct = max > 0 ? (c.sold / max) * 100 : 0;
-              return (
-                <div key={c.name}>
-                  <div className="flex justify-between text-[13px] mb-1.5">
-                    <span style={{ color: 'var(--admin-text)' }}>{c.name}</span>
-                    <span style={{ color: 'var(--admin-text-secondary)' }}>{c.sold} sold</span>
-                  </div>
-                  <div className="h-2 rounded-full overflow-hidden" style={{ background: 'var(--admin-border)' }}>
-                    <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: COLORS[i % COLORS.length] }} />
-                  </div>
-                </div>
-              );
-            })}
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="text-gray-400 font-medium text-[10px] border-b border-gray-100">
+                    <th className="pb-2 font-medium">Category</th>
+                    <th className="pb-2 font-medium">Revenue</th>
+                    <th className="pb-2 font-medium">Orders</th>
+                    <th className="pb-2 font-medium text-right">Percentage</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {SALES_BY_CATEGORY.map((cat) => (
+                    <tr key={cat.category} className="hover:bg-gray-50/60 transition-colors">
+                      <td className="py-2.5 font-bold text-gray-900">{cat.category}</td>
+                      <td className="py-2.5 text-gray-700 font-medium">EGP {cat.revenue.toLocaleString()}</td>
+                      <td className="py-2.5 text-gray-600">{cat.orders}</td>
+                      <td className="py-2.5 text-right w-[100px]">
+                        <div className="flex flex-col items-end gap-1">
+                          <span className="font-semibold text-gray-800">{cat.percentage}%</span>
+                          <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
+                            <div className="h-full bg-[#D97706] rounded-full" style={{ width: `${cat.percentage * 3}%` }} />
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </Panel>
+
+          <button
+            type="button"
+            onClick={() => setActiveModal('categories')}
+            className="flex items-center gap-1.5 text-xs font-bold text-gray-800 hover:text-[#C89A3D] mt-4 pt-2 border-t border-gray-100 transition-colors cursor-pointer"
+          >
+            <span>View full category report</span>
+            <ArrowRight size={14} />
+          </button>
+        </div>
+
+        {/* Top Products */}
+        <div className="lg:col-span-4 bg-white p-5 rounded-2xl border border-gray-100 shadow-xs flex flex-col justify-between">
+          <div>
+            <div className="flex items-center gap-1.5 text-xs font-bold text-gray-900 border-b border-gray-100 pb-3 mb-3">
+              <span>Top Products</span>
+              <Info size={13} className="text-gray-400 cursor-pointer" />
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="text-gray-400 font-medium text-[10px] border-b border-gray-100">
+                    <th className="pb-2 font-medium">Product</th>
+                    <th className="pb-2 font-medium">Revenue</th>
+                    <th className="pb-2 font-medium text-right">Units Sold</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {TOP_PRODUCTS.map((prod) => (
+                    <tr key={prod.name} className="hover:bg-gray-50/60 transition-colors">
+                      <td className="py-2.5">
+                        <div className="flex items-center gap-2.5">
+                          <img src={prod.image} alt={prod.name} className="w-7 h-7 rounded-lg object-cover border border-gray-100" />
+                          <span className="font-bold text-gray-900 truncate max-w-[150px]">{prod.name}</span>
+                        </div>
+                      </td>
+                      <td className="py-2.5 text-gray-700 font-semibold">EGP {prod.revenue.toLocaleString()}</td>
+                      <td className="py-2.5 text-right font-bold text-gray-900">{prod.unitsSold}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setActiveModal('products')}
+            className="flex items-center gap-1.5 text-xs font-bold text-gray-800 hover:text-[#C89A3D] mt-4 pt-2 border-t border-gray-100 transition-colors cursor-pointer"
+          >
+            <span>View all products report</span>
+            <ArrowRight size={14} />
+          </button>
+        </div>
+
+        {/* Customer Overview */}
+        <div className="lg:col-span-4 bg-white p-5 rounded-2xl border border-gray-100 shadow-xs flex flex-col justify-between">
+          <div>
+            <div className="flex items-center gap-1.5 text-xs font-bold text-gray-900 border-b border-gray-100 pb-3 mb-3">
+              <span>Customer Overview</span>
+              <Info size={13} className="text-gray-400 cursor-pointer" />
+            </div>
+
+            <div className="flex flex-col gap-4 py-2">
+              <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+                <span className="text-xs text-gray-600 font-medium">New Customers</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-base font-extrabold text-gray-900">342</span>
+                  <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">+22.5%</span>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+                <span className="text-xs text-gray-600 font-medium">Returning Customers</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-base font-extrabold text-gray-900">514</span>
+                  <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">+15.3%</span>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+                <span className="text-xs text-gray-600 font-medium">Customer Retention Rate</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-base font-extrabold text-gray-900">62.7%</span>
+                  <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">+8.6%</span>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between pb-1">
+                <span className="text-xs text-gray-600 font-medium">Total Customers</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-base font-extrabold text-gray-900">856</span>
+                  <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">+21.3%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setActiveModal('customers')}
+            className="flex items-center gap-1.5 text-xs font-bold text-gray-800 hover:text-[#C89A3D] mt-4 pt-2 border-t border-gray-100 transition-colors cursor-pointer"
+          >
+            <span>View full customer report</span>
+            <ArrowRight size={14} />
+          </button>
+        </div>
       </div>
+
+      {/* ── Bottom Section: Monthly Summary ── */}
+      <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs flex flex-col gap-4">
+        <div className="flex items-center gap-1.5 border-b border-gray-100 pb-3">
+          <div>
+            <h3 className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
+              <span>Monthly Summary</span>
+              <Info size={13} className="text-gray-400 cursor-pointer" />
+            </h3>
+            <p className="text-[11px] text-gray-400 mt-0.5">Overview of key metrics for the selected period</p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          {/* Tile 1 */}
+          <div className="p-3.5 rounded-xl border border-gray-100 bg-gray-50/50 flex flex-col justify-between gap-2">
+            <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <DollarSign size={14} />
+            </div>
+            <div>
+              <span className="text-[10px] text-gray-400 font-medium block">Total Revenue</span>
+              <span className="text-sm font-extrabold text-gray-900">EGP 286,450</span>
+            </div>
+          </div>
+
+          {/* Tile 2 */}
+          <div className="p-3.5 rounded-xl border border-gray-100 bg-gray-50/50 flex flex-col justify-between gap-2">
+            <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+              <ShoppingBag size={14} />
+            </div>
+            <div>
+              <span className="text-[10px] text-gray-400 font-medium block">Total Orders</span>
+              <span className="text-sm font-extrabold text-gray-900">1,248</span>
+            </div>
+          </div>
+
+          {/* Tile 3 */}
+          <div className="p-3.5 rounded-xl border border-gray-100 bg-gray-50/50 flex flex-col justify-between gap-2">
+            <div className="w-7 h-7 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
+              <Users size={14} />
+            </div>
+            <div>
+              <span className="text-[10px] text-gray-400 font-medium block">Total Customers</span>
+              <span className="text-sm font-extrabold text-gray-900">856</span>
+            </div>
+          </div>
+
+          {/* Tile 4 */}
+          <div className="p-3.5 rounded-xl border border-gray-100 bg-gray-50/50 flex flex-col justify-between gap-2">
+            <div className="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+              <Package size={14} />
+            </div>
+            <div>
+              <span className="text-[10px] text-gray-400 font-medium block">Products Sold</span>
+              <span className="text-sm font-extrabold text-gray-900">891</span>
+            </div>
+          </div>
+
+          {/* Tile 5 */}
+          <div className="p-3.5 rounded-xl border border-gray-100 bg-gray-50/50 flex flex-col justify-between gap-2">
+            <div className="w-7 h-7 rounded-lg bg-rose-50 text-rose-500 flex items-center justify-center">
+              <RefundIcon size={14} />
+            </div>
+            <div>
+              <span className="text-[10px] text-gray-400 font-medium block">Refunds</span>
+              <span className="text-sm font-extrabold text-gray-900">EGP 8,420</span>
+            </div>
+          </div>
+
+          {/* Tile 6 */}
+          <div className="p-3.5 rounded-xl border border-gray-100 bg-gray-50/50 flex flex-col justify-between gap-2">
+            <div className="w-7 h-7 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center">
+              <Percent size={14} />
+            </div>
+            <div>
+              <span className="text-[10px] text-gray-400 font-medium block">Conversion Rate</span>
+              <span className="text-sm font-extrabold text-gray-900">2.34%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ── MODAL 1: Full Traffic & Sales Channels Report ── */}
+      {activeModal === 'traffic' && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-fadeIn">
+          <div className="bg-white w-full max-w-2xl rounded-2xl p-6 shadow-2xl border border-gray-100 flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+              <div className="flex items-center gap-2">
+                <Globe size={18} className="text-[#C89A3D]" />
+                <h3 className="text-base font-bold text-gray-900">Full Traffic & Sales Channels Report</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="p-1 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="bg-gray-50 text-gray-500 border-b border-gray-100">
+                    <th className="py-2.5 px-3">Channel Name</th>
+                    <th className="py-2.5 px-3">Visitors</th>
+                    <th className="py-2.5 px-3">Revenue (EGP)</th>
+                    <th className="py-2.5 px-3">Share (%)</th>
+                    <th className="py-2.5 px-3 text-right">Growth</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {SALES_CHANNELS.map((ch) => (
+                    <tr key={ch.name} className="hover:bg-gray-50/60">
+                      <td className="py-3 px-3 font-bold text-gray-900 flex items-center gap-2">
+                        <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: ch.color }}></span>
+                        {ch.name}
+                      </td>
+                      <td className="py-3 px-3 text-gray-600 font-medium">{ch.visitors}</td>
+                      <td className="py-3 px-3 font-semibold text-gray-800">EGP {ch.revenue.toLocaleString()}</td>
+                      <td className="py-3 px-3 font-bold text-gray-900">{ch.value}%</td>
+                      <td className="py-3 px-3 text-right font-bold text-emerald-600">{ch.growth}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="flex justify-end pt-2 border-t border-gray-100">
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="px-5 py-2 text-xs font-bold text-white bg-[#C89A3D] hover:bg-[#b58832] rounded-xl cursor-pointer"
+              >
+                Close Report
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── MODAL 2: Full Sales by Category Report ── */}
+      {activeModal === 'categories' && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-fadeIn">
+          <div className="bg-white w-full max-w-2xl rounded-2xl p-6 shadow-2xl border border-gray-100 flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+              <div className="flex items-center gap-2">
+                <Layers size={18} className="text-[#C89A3D]" />
+                <h3 className="text-base font-bold text-gray-900">Full Sales by Category Report</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="p-1 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="bg-gray-50 text-gray-500 border-b border-gray-100">
+                    <th className="py-2.5 px-3">Category</th>
+                    <th className="py-2.5 px-3">Revenue (EGP)</th>
+                    <th className="py-2.5 px-3">Total Orders</th>
+                    <th className="py-2.5 px-3">Units Sold</th>
+                    <th className="py-2.5 px-3">Revenue Share</th>
+                    <th className="py-2.5 px-3 text-right">Growth</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {SALES_BY_CATEGORY.map((c) => (
+                    <tr key={c.category} className="hover:bg-gray-50/60">
+                      <td className="py-3 px-3 font-bold text-gray-900">{c.category}</td>
+                      <td className="py-3 px-3 font-semibold text-gray-800">EGP {c.revenue.toLocaleString()}</td>
+                      <td className="py-3 px-3 text-gray-600">{c.orders}</td>
+                      <td className="py-3 px-3 font-medium text-gray-700">{c.unitsSold}</td>
+                      <td className="py-3 px-3 font-bold text-purple-700">{c.percentage}%</td>
+                      <td className="py-3 px-3 text-right font-bold text-emerald-600">{c.growth}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="flex justify-end pt-2 border-t border-gray-100">
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="px-5 py-2 text-xs font-bold text-white bg-[#C89A3D] hover:bg-[#b58832] rounded-xl cursor-pointer"
+              >
+                Close Report
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── MODAL 3: Full Top Products Report ── */}
+      {activeModal === 'products' && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-fadeIn">
+          <div className="bg-white w-full max-w-2xl rounded-2xl p-6 shadow-2xl border border-gray-100 flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+              <div className="flex items-center gap-2">
+                <BarChart3 size={18} className="text-[#C89A3D]" />
+                <h3 className="text-base font-bold text-gray-900">All Top Selling Products Report</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="p-1 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="bg-gray-50 text-gray-500 border-b border-gray-100">
+                    <th className="py-2.5 px-3">Product Name</th>
+                    <th className="py-2.5 px-3">SKU</th>
+                    <th className="py-2.5 px-3">Category</th>
+                    <th className="py-2.5 px-3">Unit Price</th>
+                    <th className="py-2.5 px-3">Units Sold</th>
+                    <th className="py-2.5 px-3 text-right">Revenue (EGP)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {TOP_PRODUCTS.map((p) => (
+                    <tr key={p.sku} className="hover:bg-gray-50/60">
+                      <td className="py-3 px-3">
+                        <div className="flex items-center gap-2.5">
+                          <img src={p.image} alt={p.name} className="w-8 h-8 rounded-lg object-cover border" />
+                          <span className="font-bold text-gray-900">{p.name}</span>
+                        </div>
+                      </td>
+                      <td className="py-3 px-3 font-mono text-gray-500 text-[11px]">{p.sku}</td>
+                      <td className="py-3 px-3 text-gray-600">{p.category}</td>
+                      <td className="py-3 px-3 font-medium text-gray-700">EGP {p.price}</td>
+                      <td className="py-3 px-3 font-bold text-gray-900">{p.unitsSold}</td>
+                      <td className="py-3 px-3 text-right font-extrabold text-emerald-600">EGP {p.revenue.toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="flex justify-end pt-2 border-t border-gray-100">
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="px-5 py-2 text-xs font-bold text-white bg-[#C89A3D] hover:bg-[#b58832] rounded-xl cursor-pointer"
+              >
+                Close Report
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── MODAL 4: Full Customer Report ── */}
+      {activeModal === 'customers' && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-fadeIn">
+          <div className="bg-white w-full max-w-xl rounded-2xl p-6 shadow-2xl border border-gray-100 flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+              <div className="flex items-center gap-2">
+                <Users size={18} className="text-[#C89A3D]" />
+                <h3 className="text-base font-bold text-gray-900">Full Customer Analytics Report</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="p-1 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="p-3.5 bg-purple-50/60 rounded-xl border border-purple-100">
+                <div className="flex items-center gap-2 text-purple-700 font-bold mb-1">
+                  <UserPlus size={15} />
+                  <span>New Customers</span>
+                </div>
+                <p className="text-xl font-extrabold text-gray-900">342</p>
+                <span className="text-[10px] font-bold text-emerald-600">+22.5% vs last month</span>
+              </div>
+
+              <div className="p-3.5 bg-blue-50/60 rounded-xl border border-blue-100">
+                <div className="flex items-center gap-2 text-blue-700 font-bold mb-1">
+                  <UserCheck size={15} />
+                  <span>Returning Customers</span>
+                </div>
+                <p className="text-xl font-extrabold text-gray-900">514</p>
+                <span className="text-[10px] font-bold text-emerald-600">+15.3% vs last month</span>
+              </div>
+
+              <div className="p-3.5 bg-emerald-50/60 rounded-xl border border-emerald-100">
+                <div className="flex items-center gap-2 text-emerald-700 font-bold mb-1">
+                  <Repeat size={15} />
+                  <span>Retention Rate</span>
+                </div>
+                <p className="text-xl font-extrabold text-gray-900">62.7%</p>
+                <span className="text-[10px] font-bold text-emerald-600">+8.6% vs last month</span>
+              </div>
+
+              <div className="p-3.5 bg-amber-50/60 rounded-xl border border-amber-100">
+                <div className="flex items-center gap-2 text-amber-700 font-bold mb-1">
+                  <DollarSign size={15} />
+                  <span>Avg Customer LTV</span>
+                </div>
+                <p className="text-xl font-extrabold text-gray-900">EGP 3,450</p>
+                <span className="text-[10px] font-bold text-emerald-600">+12.4% vs last month</span>
+              </div>
+            </div>
+
+            <div className="flex justify-end pt-2 border-t border-gray-100">
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="px-5 py-2 text-xs font-bold text-white bg-[#C89A3D] hover:bg-[#b58832] rounded-xl cursor-pointer"
+              >
+                Close Report
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
