@@ -52,7 +52,7 @@ export default function JournalHero() {
       <div className="relative flex h-full w-full items-center justify-center overflow-hidden px-5">
         <h1
           ref={textRef}
-          className={`font-serif text-4xl tracking-wide text-[#be9c5c] transition-all duration-1000 ease-out sm:text-6xl md:text-7xl ${
+          className={`font-serif text-4xl tracking-wide text-white drop-shadow-[0_0_15px_rgba(190,156,92,0.8)] transition-all duration-1000 ease-out sm:text-6xl md:text-7xl ${
             textInView ? "translate-y-0 opacity-100" : "translate-y-16 opacity-0"
           }`}
         >

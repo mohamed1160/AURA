@@ -69,8 +69,10 @@ export default function AppRouter() {
 
         {/* ── Commerce Pages ── */}
         <Route path="/cart"               element={<Cart />} />
-        <Route path="/checkout"           element={<Checkout />} />
-        <Route path="/wishlist"           element={<ComingSoon name="Wishlist" />} />
+        <Route path="/checkout"           element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
+        
+        {/* Wishlist can be protected or guest, based on user instructions they said /wishlist is protected */}
+        <Route path="/wishlist"           element={<ProtectedRoute><Wishlist /></ProtectedRoute>} />
         <Route path="/track-order"        element={<ComingSoon name="Track Order" />} />
 
         {/* ── Customer Care ── */}
@@ -105,9 +107,6 @@ export default function AppRouter() {
           <Route path="notifications" element={<Notifications />} />
           <Route path="settings"      element={<Settings />} />
         </Route>
-
-        {/* ── 404 ── */}
-        <Route path="*" element={<ComingSoon name="404 — Page Not Found" />} />
       </Routes>
 
       <Footer />

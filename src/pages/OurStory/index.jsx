@@ -54,21 +54,21 @@ export default function OurStory() {
       {/* =======================
            SECTION 1: Hero (White Blended Background)
            ======================= */}
-      <section className="relative w-full min-h-[90vh] flex items-center justify-start overflow-hidden bg-[#FCFAF7]">
-        {/* Background Image - Anchored on the Right */}
+      <section className="relative w-full flex flex-col md:flex-row md:items-center justify-start overflow-hidden bg-[#FCFAF7] md:min-h-[90vh]">
+        {/* Desktop Background Image - Anchored on the Right (Hidden on Mobile) */}
         <motion.div
           initial={{ scale: 1.05 }}
           animate={{ scale: 1 }}
           transition={{ duration: 1.5, ease: "easeOut" }}
-          className="absolute inset-y-0 right-0 w-full lg:w-[85%] bg-cover bg-[position:80%_center] bg-no-repeat"
+          className="absolute inset-y-0 right-0 w-full lg:w-[85%] bg-cover bg-[position:80%_center] bg-no-repeat hidden md:block"
           style={{ backgroundImage: `url(${story1})` }}
         />
 
-        {/* White Filters and Overlays - Fading from Left to Right */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#FCFAF7] from-30% via-[#FCFAF7]/80 via-40% to-transparent to-50%"></div>
+        {/* Desktop White Filters and Overlays - Fading from Left to Right (Hidden on Mobile) */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#FCFAF7] from-30% via-[#FCFAF7]/80 via-40% to-transparent to-50% hidden md:block"></div>
 
         {/* Content */}
-        <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-16 pt-24 pb-16">
+        <div className="relative z-10 w-full max-w-[1440px] mx-auto px-6 sm:px-8 lg:px-16 py-12 md:pt-24 md:pb-16 flex flex-col order-1 md:order-none">
           <motion.div
             initial="hidden"
             whileInView="visible"
@@ -77,18 +77,18 @@ export default function OurStory() {
             className="flex flex-col items-start max-w-xl"
           >
             <Feather
-              className="w-8 h-8 text-[#B88932] mb-6 drop-shadow-sm"
+              className="w-7 h-7 md:w-8 md:h-8 text-[#B88932] mb-5 md:mb-6 drop-shadow-sm"
               strokeWidth={1.5}
             />
-            <h1 className="text-4xl md:text-5xl lg:text-7xl font-serif text-[#B88932] tracking-widest uppercase mb-4 drop-shadow-sm">
+            <h1 className="text-4xl sm:text-5xl md:text-5xl lg:text-7xl font-serif text-[#B88932] tracking-widest uppercase mb-4 drop-shadow-sm">
               Our Story
             </h1>
-            <h2 className="text-2xl md:text-3xl font-serif text-[#B88932] mb-6 leading-snug drop-shadow-sm">
+            <h2 className="text-2xl sm:text-3xl font-serif text-[#B88932] mb-5 md:mb-6 leading-snug drop-shadow-sm">
               From Ancient Roots,
               <br />
               To Modern Legacy.
             </h2>
-            <p className="text-[#2D2A26] font-medium text-lg leading-relaxed mb-10 opacity-90 drop-shadow-sm">
+            <p className="text-[#2D2A26] font-medium text-base sm:text-lg leading-relaxed mb-8 md:mb-10 opacity-90 drop-shadow-sm">
               AURA is more than a brand — it's a revival of Egypt's timeless
               spirit. Blending ancient symbols with modern design, we craft
               pieces that carry history into the future.
@@ -96,7 +96,7 @@ export default function OurStory() {
             <motion.button
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.98 }}
-              className="group flex items-center gap-3 px-8 py-3 border border-[#B88932] text-[#B88932] bg-[#FCFAF7]/60 backdrop-blur-sm rounded-full hover:bg-[#B88932] hover:text-white transition-all duration-300 shadow-sm hover:shadow-md"
+              className="group flex items-center justify-center gap-3 px-8 py-4 md:py-3 border border-[#B88932] text-[#B88932] bg-[#FCFAF7] md:bg-[#FCFAF7]/60 md:backdrop-blur-sm rounded-full hover:bg-[#B88932] hover:text-white transition-all duration-300 shadow-sm hover:shadow-md"
             >
               <span className="uppercase tracking-widest text-xs font-semibold">
                 Our Journey
@@ -105,39 +105,52 @@ export default function OurStory() {
             </motion.button>
           </motion.div>
         </div>
+
+        {/* Mobile Image (Hidden on Desktop) */}
+        <div className="w-full relative z-10 md:hidden order-2 px-4 sm:px-6 pb-12 sm:pb-16">
+           <motion.img 
+             initial="hidden"
+             whileInView="visible"
+             viewport={{ once: true }}
+             variants={fadeUp} 
+             src={story1} 
+             alt="AURA Models" 
+             className="w-full h-auto aspect-[4/5] object-cover object-top rounded-lg shadow-sm" 
+           />
+        </div>
       </section>
 
       {/* =======================
            SECTION 2: The Vision
            ======================= */}
-      <section className="relative w-full min-h-[65vh] flex items-center justify-end overflow-hidden bg-[#FCFAF7] border-t border-[#E8E0D5]/50">
-        {/* Background Image - Anchored on the Left */}
+      <section className="relative w-full flex flex-col md:flex-row md:items-center justify-end overflow-hidden bg-[#FCFAF7] border-t border-[#E8E0D5]/50 md:min-h-[65vh]">
+        {/* Desktop Background Image - Anchored on the Left (Hidden on Mobile) */}
         <motion.div
           initial={{ scale: 1.05 }}
           whileInView={{ scale: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 1.5, ease: "easeOut" }}
-          className="absolute inset-y-0 left-0 w-full lg:w-[90%] bg-cover bg-[position:15%_center] bg-no-repeat"
+          className="absolute inset-y-0 left-0 w-full lg:w-[90%] bg-cover bg-[position:15%_center] bg-no-repeat hidden md:block"
           style={{ backgroundImage: `url(${story2})` }}
         />
 
-        {/* White Filters and Overlays - Fading from Right to Left */}
-        <div className="absolute inset-0 bg-gradient-to-l from-[#FCFAF7] from-20% via-[#FCFAF7]/90 via-50% to-transparent"></div>
+        {/* Desktop White Filters and Overlays - Fading from Right to Left (Hidden on Mobile) */}
+        <div className="absolute inset-0 bg-gradient-to-l from-[#FCFAF7] from-20% via-[#FCFAF7]/90 via-50% to-transparent hidden md:block"></div>
 
-        {/* Content - Positioned on the Right */}
-        <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-16 pt-24 pb-16 flex justify-end">
+        {/* Content - Positioned on the Right on Desktop */}
+        <div className="relative z-10 w-full max-w-[1440px] mx-auto px-6 sm:px-8 lg:px-16 py-12 md:pt-24 md:pb-16 flex flex-col items-start lg:items-end text-left lg:text-right order-1 md:order-none">
           <motion.div
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
             variants={fadeRight}
-            className="flex flex-col items-start lg:items-end text-left lg:text-right max-w-xl"
+            className="flex flex-col items-start lg:items-end max-w-xl w-full"
           >
             <h3 className="text-3xl md:text-4xl font-serif text-[#B88932] tracking-widest uppercase mb-4 drop-shadow-sm">
               The AURA Story
             </h3>
-            <div className="w-16 h-[1px] bg-[#B88932] mb-8 opacity-50"></div>
-            <div className="space-y-6 text-[#2D2A26] font-medium text-lg leading-relaxed opacity-90 drop-shadow-sm">
+            <div className="w-16 h-[1px] bg-[#B88932] mb-6 md:mb-8 opacity-50"></div>
+            <div className="space-y-6 text-[#2D2A26] font-medium text-base sm:text-lg leading-relaxed opacity-90 drop-shadow-sm text-left lg:text-right w-full">
               <p>
                 Born from a deep love for Egypt's rich heritage, AURA was
                 created to reconnect the past with the present. Every design is
@@ -155,6 +168,19 @@ export default function OurStory() {
               </p>
             </div>
           </motion.div>
+        </div>
+
+        {/* Mobile Image (Hidden on Desktop) */}
+        <div className="w-full relative z-10 md:hidden order-2 px-4 sm:px-6 pb-12 sm:pb-16">
+           <motion.img 
+             initial="hidden"
+             whileInView="visible"
+             viewport={{ once: true }}
+             variants={fadeUp} 
+             src={story2} 
+             alt="The AURA Vision" 
+             className="w-full h-auto aspect-[4/5] object-cover object-[center_30%] rounded-lg shadow-sm" 
+           />
         </div>
       </section>
 
@@ -446,10 +472,10 @@ export default function OurStory() {
             to="/collections"
             className="group flex items-center gap-4 px-10 py-3 bg-white/10 border border-[#E3CD91]/60 text-white hover:bg-white/20 hover:border-white shadow-lg hover:shadow-[0_0_20px_rgba(255,255,255,0.3)] transition-all duration-300 rounded-sm backdrop-blur-sm"
           >
-            <span className="uppercase tracking-widest text-sm font-semibold">
+            <span className="uppercase tracking-widest text-sm font-semibold text-white">
               Explore Collection
             </span>
-            <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
+            <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform text-white" />
           </Link>
         </motion.div>
       </section>

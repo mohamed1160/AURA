@@ -1,10 +1,14 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { ShoppingBag, ShieldCheck, Truck, Tag, Lock } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuthStore } from "../../../store/useAuthStore";
 
 export default function OrderSummary({ subtotal }) {
   const [coupon, setCoupon] = useState("");
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const { isAuthenticated } = useAuthStore();
+  const navigate = useNavigate();
 
   const discount = subtotal > 1000 ? 200 : 0;
   const tax = Math.round((subtotal - discount) * 0.1); // 10% tax example
@@ -67,10 +71,21 @@ export default function OrderSummary({ subtotal }) {
         </button>
       </div>
 
-      <Link to="/checkout" className="group w-full h-[60px] rounded-full bg-gradient-to-r from-[#C89A3D] to-[#B38730] text-[#FFFFFF] flex items-center justify-center gap-2 font-bold tracking-widest uppercase transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_20px_40px_rgba(200,154,61,0.3)] active:scale-95">
+      <button
+        onClick={() => {
+          if (isAuthenticated) {
+            navigate('/checkout');
+          } else {
+            navigate('/login', { state: { from: { pathname: '/checkout' } } });
+          }
+        }}
+        className="group w-full h-[60px] rounded-full bg-gradient-to-r from-[#C89A3D] to-[#B38730] text-[#FFFFFF] flex items-center justify-center gap-2 font-bold tracking-widest uppercase transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_20px_40px_rgba(200,154,61,0.3)] active:scale-95"
+      >
         <Lock size={16} className="mb-0.5" />
         <span>Proceed to Checkout</span>
-      </Link>
+      </button>
+
+
 
       <div className="flex items-center justify-center gap-2 text-gray-500 text-[12px]">
         <ShieldCheck className="w-4 h-4" />
