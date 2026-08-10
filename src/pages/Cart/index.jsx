@@ -46,7 +46,7 @@ export default function Cart() {
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.3 }}
-            className="text-[#C89A3D] text-[12px] sm:text-[14px] font-bold tracking-widest uppercase bg-white/10 px-6 py-2 rounded-full backdrop-blur-md"
+            className="text-[#C89A3D] drop-shadow-[0_0_5px_rgba(200,154,61,0.8)] text-[12px] sm:text-[14px] font-bold tracking-widest uppercase bg-[#C89A3D]/10 border border-[#C89A3D]/40 shadow-[0_0_20px_rgba(200,154,61,0.5)] px-6 py-2 rounded-full backdrop-blur-md"
           >
             {totalItems} Carefully Selected {totalItems === 1 ? 'Piece' : 'Pieces'}
           </motion.p>
