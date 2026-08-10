@@ -9,6 +9,23 @@ import Contact  from '../pages/Contact'
 import CollectionsPage from '../pages/Collection/CollectionsPage'
 import Journal from '../pages/Journal/Journal'
 import Footer from '../components/layout/Footer/Footer'
+import LoginPage from '../pages/Login/LoginPage'
+
+/* ── Admin Layout & Pages ── */
+import AdminLayout   from '../pages/admin/layout/AdminLayout'
+import Overview      from '../pages/admin/components/Overview'
+import Orders        from '../pages/admin/components/Orders'
+import Customers     from '../pages/admin/components/Customers'
+import Payments      from '../pages/admin/components/Payments'
+import Products      from '../pages/admin/components/Products'
+import PromoCodes    from '../pages/admin/components/PromoCodes'
+import Categories    from '../pages/admin/components/Categories'
+import Inventory     from '../pages/admin/components/Inventory'
+import Reports       from '../pages/admin/components/Reports'
+import AdminReviews  from '../pages/admin/components/Reviews'
+import Banners       from '../pages/admin/components/Banners'
+import Notifications from '../pages/admin/components/Notifications'
+import Settings      from '../pages/admin/components/Settings'
 
 /* ── Placeholder pages ───────────────────────────── */
 const ComingSoon = ({ name }) => (
@@ -68,18 +85,32 @@ export default function AppRouter() {
         <Route path="/careers"            element={<ComingSoon name="Careers" />} />
 
         {/* ── Auth ── */}
-        <Route path="/login"              element={<ComingSoon name="Login" />} />
+        <Route path="/login"              element={<LoginPage />} />
         <Route path="/register"           element={<ComingSoon name="Register" />} />
         <Route path="/forgot-password"    element={<ComingSoon name="Forgot Password" />} />
 
-        {/* ── 404 ── */}
-        <Route path="*"                   element={<ComingSoon name="404 — Page Not Found" />} />
-      </Routes>
+        {/* ── Admin (nested layout) ── */}
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index             element={<Overview />} />
+          <Route path="orders"        element={<Orders />} />
+          <Route path="customers"     element={<Customers />} />
+          <Route path="payments"      element={<Payments />} />
+          <Route path="products"      element={<Products />} />
+          <Route path="promo-codes"   element={<PromoCodes />} />
+          <Route path="categories"    element={<Categories />} />
+          <Route path="inventory"     element={<Inventory />} />
+          <Route path="reports"       element={<Reports />} />
+          <Route path="reviews"       element={<AdminReviews />} />
+          <Route path="banners"       element={<Banners />} />
+          <Route path="notifications" element={<Notifications />} />
+          <Route path="settings"      element={<Settings />} />
+        </Route>
 
+        {/* ── 404 ── */}
+        <Route path="*" element={<ComingSoon name="404 — Page Not Found" />} />
+      </Routes>
 
       <Footer />
     </>
-
-    
   )
 }

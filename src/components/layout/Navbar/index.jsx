@@ -23,7 +23,7 @@ export default function Navbar() {
   const cartCount = validCart.reduce((total, item) => total + (item.quantity || 1), 0);
 
   return (
-    <header className="
+    <header id="site-navbar" className="
       fixed top-0 left-0 right-0 z-50
       flex items-center justify-between
       px-4 md:px-11 h-16

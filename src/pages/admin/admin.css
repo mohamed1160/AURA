@@ -1,0 +1,140 @@
+/* ─────────────────────────────────────────────────
+   AURA Admin — Design Tokens & Layout
+   ─────────────────────────────────────────────────
+   Light theme is default. Dark theme applied when
+   [data-admin-theme="dark"] on <html>.
+   ───────────────────────────────────────────────── */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root,
+[data-admin-theme="light"] {
+  /* ─── Site navbar height (override via JS if dynamic) */
+  --site-navbar-height: 84px;
+
+  /* ─── Sidebar */
+  --admin-sidebar-bg:      #14131b;
+  --admin-sidebar-text:    #9a99ab;
+  --admin-sidebar-border:  rgba(255, 255, 255, 0.06);
+  --admin-gold:            #cda75b;
+  --admin-sidebar-width:   260px;
+  --admin-sidebar-collapsed-width: 72px;
+
+  /* ─── Background / Surface */
+  --admin-bg:              #f6f7f9;
+  --admin-bg-secondary:    #ffffff;
+
+  /* ─── Typography */
+  --admin-text:            #17171c;
+  --admin-text-secondary:  #8b8d98;
+  --admin-font:            'Inter', 'Poppins', sans-serif;
+
+  /* ─── Borders & Radius */
+  --admin-border:          #edeef1;
+  --admin-radius-xs:       6px;
+  --admin-radius-sm:       10px;
+  --admin-radius-md:       14px;
+  --admin-radius-lg:       20px;
+
+  /* ─── Semantic Colors */
+  --admin-purple:          #7c6ef2;   --admin-purple-bg: #f1efff;
+  --admin-green:           #2fbf82;   --admin-green-bg:  #e9faf2;
+  --admin-orange:          #f0a45c;   --admin-orange-bg: #fef3e7;
+  --admin-blue:            #5b8def;   --admin-blue-bg:   #ebf2ff;
+  --admin-red:             #f0605c;   --admin-red-bg:    #feecec;
+  --admin-yellow:          #e8c352;   --admin-yellow-bg: #fdf7e6;
+
+  /* ─── Shadows */
+  --admin-shadow-sm:       0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --admin-shadow-md:       0 4px 12px rgba(0,0,0,.08);
+}
+
+/* ─────────────────────────────────────────────────
+   Dark theme overrides
+   ───────────────────────────────────────────────── */
+[data-admin-theme="dark"] {
+  --admin-bg:              #0f0e17;
+  --admin-bg-secondary:    #1a1927;
+  --admin-text:            #f0eff8;
+  --admin-text-secondary:  #7a7990;
+  --admin-border:          #2a2840;
+
+  --admin-purple-bg: rgba(124,110,242,.15);
+  --admin-green-bg:  rgba(47,191,130,.13);
+  --admin-orange-bg: rgba(240,164,92,.13);
+  --admin-blue-bg:   rgba(91,141,239,.13);
+  --admin-red-bg:    rgba(240,96,92,.13);
+  --admin-yellow-bg: rgba(232,195,82,.13);
+
+  --admin-shadow-sm: 0 1px 3px rgba(0,0,0,.3);
+  --admin-shadow-md: 0 4px 16px rgba(0,0,0,.4);
+}
+
+/* ─────────────────────────────────────────────────
+   Root wrapper
+   ───────────────────────────────────────────────── */
+.admin-root {
+  font-family: var(--admin-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─────────────────────────────────────────────────
+   Main content area
+   ───────────────────────────────────────────────── */
+.admin-main {
+  transition: margin-left 0.2s ease;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--admin-bg);
+}
+
+.admin-content {
+  flex: 1;
+  padding: 28px 32px;
+  background: var(--admin-bg);
+}
+
+/* ─────────────────────────────────────────────────
+   Responsive — Tablet (max 1024px)
+   ───────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .admin-content {
+    padding: 20px 20px;
+  }
+}
+
+/* ─────────────────────────────────────────────────
+   Responsive — Mobile (max 768px)
+   ───────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .admin-main {
+    margin-left: 0 !important;
+  }
+
+  .admin-content {
+    padding: 16px;
+  }
+
+  /* Sidebar becomes overlay on mobile */
+  .admin-sidebar-mobile-hidden {
+    transform: translateX(-100%);
+  }
+}
+
+/* ─────────────────────────────────────────────────
+   Scrollbar styling inside admin panels
+   ───────────────────────────────────────────────── */
+.admin-root ::-webkit-scrollbar        { width: 5px; height: 5px; }
+.admin-root ::-webkit-scrollbar-track  { background: transparent; }
+.admin-root ::-webkit-scrollbar-thumb  { background: var(--admin-border); border-radius: 99px; }
+.admin-root ::-webkit-scrollbar-thumb:hover { background: var(--admin-text-secondary); }
+
+/* ─────────────────────────────────────────────────
+   Utility: visually hidden (a11y)
+   ───────────────────────────────────────────────── */
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0,0,0,0); white-space: nowrap; border-width: 0;
+}
