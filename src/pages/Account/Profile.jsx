@@ -312,9 +312,11 @@ export default function Profile() {
               to="/account/notifications"
               className="p-3 bg-gray-50/80 hover:bg-[#FAF6EC] hover:text-[#C89A3D] rounded-2xl border border-gray-100 flex flex-col items-center justify-center gap-2 transition-all cursor-pointer group relative"
             >
-              <span className="absolute top-2 right-2 w-4 h-4 rounded-full bg-[#C89A3D] text-white text-[9px] font-bold flex items-center justify-center">
-                2
-              </span>
+              {useAuthStore.getState().unreadNotificationsCount > 0 && (
+                <span className="absolute top-2 right-2 w-4 h-4 rounded-full bg-[#C89A3D] text-white text-[9px] font-bold flex items-center justify-center">
+                  {useAuthStore.getState().unreadNotificationsCount}
+                </span>
+              )}
               <Bell size={22} className="text-gray-500 group-hover:text-[#C89A3D]" />
               <span className="font-bold text-[11px]">Notifications</span>
             </Link>

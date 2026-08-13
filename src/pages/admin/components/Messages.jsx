@@ -20,68 +20,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 
-const INITIAL_MESSAGES = [
-  {
-    id: 'MSG-8821',
-    name: 'Salma Mansour',
-    email: 'salma.mansour@gmail.com',
-    phone: '+20 100 234 5678',
-    subject: 'Inquiry about Ancient Collection Restock',
-    message: 'Hello AURA team! I loved the Ancient Pharaoh Hoodie. When will size L be back in stock?',
-    status: 'Unread',
-    priority: 'High',
-    createdAt: '2024-05-31T14:20:00Z',
-    dateFormatted: 'May 31, 2024, 02:20 PM',
-  },
-  {
-    id: 'MSG-8820',
-    name: 'Karim Tawfik',
-    email: 'karim.tawfik@gmail.com',
-    phone: '+20 111 876 5432',
-    subject: 'Order Shipment Status #ORD-1014',
-    message: 'Hi, I placed an order yesterday for Cairo delivery. Could you please check if it was handed over to the courier?',
-    status: 'Unread',
-    priority: 'Normal',
-    createdAt: '2024-05-30T18:45:00Z',
-    dateFormatted: 'May 30, 2024, 06:45 PM',
-  },
-  {
-    id: 'MSG-8819',
-    name: 'Mariam Ibrahim',
-    email: 'mariam.ibrahim@yahoo.com',
-    phone: '+20 122 345 6789',
-    subject: 'Collaboration & Wholesale Request',
-    message: 'We operate a luxury boutique in Alexandria and would love to discuss carrying AURA streetwear pieces.',
-    status: 'Replied',
-    priority: 'Normal',
-    createdAt: '2024-05-29T11:15:00Z',
-    dateFormatted: 'May 29, 2024, 11:15 AM',
-  },
-  {
-    id: 'MSG-8818',
-    name: 'Omar El-Sayed',
-    email: 'omar.elsayed@gmail.com',
-    phone: '+20 106 554 3321',
-    subject: 'Size Exchange Assistance',
-    message: 'I received my T-Shirt today in size XL but it is slightly too big. How can I request an exchange for size L?',
-    status: 'Replied',
-    priority: 'Normal',
-    createdAt: '2024-05-28T09:30:00Z',
-    dateFormatted: 'May 28, 2024, 09:30 AM',
-  },
-  {
-    id: 'MSG-8817',
-    name: 'Dina Farouk',
-    email: 'dina.farouk@hotmail.com',
-    phone: '+20 100 998 8776',
-    subject: 'Payment Receipt Attachment Help',
-    message: 'I made an InstaPay transfer for Order #ORD-1009. Please confirm receipt.',
-    status: 'Archived',
-    priority: 'Low',
-    createdAt: '2024-05-25T16:10:00Z',
-    dateFormatted: 'May 25, 2024, 04:10 PM',
-  },
-];
+const INITIAL_MESSAGES = [];
 
 export default function Messages() {
   const [messages, setMessages] = useState([]);

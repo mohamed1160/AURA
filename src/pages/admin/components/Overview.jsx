@@ -464,11 +464,24 @@ function ChartTooltip({ active, payload, label }) {
   );
 }
 
+import { getAdminData, getRealSalesChartData, getRealOrderStatusBreakdown } from '../../../services/adminMockData';
+
 /* ═══════════════════════════════════════════════════════════
    MAIN OVERVIEW PAGE
    ═══════════════════════════════════════════════════════════ */
 export default function Overview() {
   const navigate = useNavigate();
+  const adminData = getAdminData();
+  const { stats } = adminData;
+
+  const dynamicStats = [
+    { label: 'Total Sales',      value: `EGP ${stats.totalSales.toLocaleString()}`, change: stats.totalSales > 0 ? '+18.4%' : null, note: 'Real-time sales', icon: ShoppingBag,  color: 'purple', positive: true },
+    { label: 'Total Profit',     value: `EGP ${stats.totalProfit.toLocaleString()}`,  change: stats.totalProfit > 0 ? '+22.7%' : null, note: 'Net estimated margin', icon: TrendingUp,   color: 'green',  positive: true },
+    { label: 'Total Orders',     value: `${stats.ordersCount.toLocaleString()}`,        change: stats.ordersCount > 0 ? '+15.3%' : null, note: 'Real orders count', icon: ShoppingCart, color: 'orange', positive: true },
+    { label: 'Total Customers',  value: `${stats.customersCount.toLocaleString()}`,      change: stats.customersCount > 0 ? '+12.1%' : null, note: 'Registered accounts', icon: Users,        color: 'blue',   positive: true },
+    { label: 'Total Products',   value: `${stats.productsCount}`,                        change: null,     note: 'Catalog items',      icon: Box,          color: 'red',    positive: null },
+    { label: 'Pending Payments', value: `${stats.pendingReview}`,                       change: null,     note: 'Requires confirmation', icon: FileText,   color: 'yellow', positive: null },
+  ];
 
   /* ── State ── */
   const [period, setPeriod]     = useState('7d');
@@ -476,8 +489,9 @@ export default function Overview() {
   const [dateRange, setDateRange] = useState({ label: 'May 1 – May 31, 2024' });
   const calRef = useRef(null);
 
-  const salesData   = SALES_BY_PERIOD[period];
-  const totalOrders = useMemo(() => ORDERS_STATUS.reduce((s, o) => s + o.value, 0), []);
+  const salesData       = useMemo(() => getRealSalesChartData(period), [period]);
+  const orderStatusData = useMemo(() => getRealOrderStatusBreakdown(), []);
+  const totalOrders     = useMemo(() => orderStatusData.reduce((s, o) => s + o.value, 0), [orderStatusData]);
 
   /* close calendar on outside click */
   useEffect(() => {
@@ -530,7 +544,7 @@ export default function Overview() {
 
       {/* ══ Stat Cards ══════════════════════════════════ */}
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
-        {STATS.map(s => <StatCard key={s.label} {...s} />)}
+        {dynamicStats.map(s => <StatCard key={s.label} {...s} />)}
       </div>
 
       {/* ══ Sales Chart  +  Top Selling Products ════════ */}
@@ -749,16 +763,16 @@ export default function Overview() {
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
-                  data={ORDERS_STATUS}
+                  data={orderStatusData}
                   dataKey="value" nameKey="label"
                   innerRadius={58} outerRadius={88}
                   paddingAngle={2} stroke="none"
                   startAngle={90} endAngle={-270}
                 >
-                  {ORDERS_STATUS.map(s => <Cell key={s.label} fill={s.color} />)}
+                  {orderStatusData.map(s => <Cell key={s.label} fill={s.color} />)}
                 </Pie>
                 <Tooltip
-                  formatter={(val, name) => [`${val} (${ORDERS_STATUS.find(s => s.label === name)?.percent})`, name]}
+                  formatter={(val, name) => [`${val} (${orderStatusData.find(s => s.label === name)?.percent})`, name]}
                   contentStyle={{
                     background: 'var(--admin-bg-secondary)', border: '1px solid var(--admin-border)',
                     borderRadius: 10, fontSize: 12, fontFamily: 'var(--admin-font)',
@@ -776,7 +790,7 @@ export default function Overview() {
 
           {/* Legend — each row clickable → /admin/orders */}
           <div className="flex flex-col gap-2 mt-3">
-            {ORDERS_STATUS.map(s => (
+            {orderStatusData.map(s => (
               <div
                 key={s.label}
                 className="flex items-center justify-between text-[12px] rounded-[6px] px-1 -mx-1 py-0.5 cursor-pointer hover:bg-gray-50 transition-colors"

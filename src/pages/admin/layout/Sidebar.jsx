@@ -13,6 +13,7 @@ import {
   Image as ImageIcon,
   Bell,
   MessageSquare,
+  Award,
   Settings,
   LogOut,
   X,
@@ -34,6 +35,7 @@ const NAV_ITEMS = [
   { to: '/admin/banners',       label: 'Banners',       icon: ImageIcon },
   { to: '/admin/notifications', label: 'Notifications', icon: Bell, badgeKey: 'pendingNotifications' },
   { to: '/admin/messages',      label: 'Messages',      icon: MessageSquare },
+  { to: '/admin/points',        label: 'Loyalty Points', icon: Award },
   { to: '/admin/settings',      label: 'Settings',      icon: Settings },
 ];
 

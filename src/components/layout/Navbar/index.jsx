@@ -33,12 +33,11 @@ export default function Navbar() {
   const validCart = cart ? cart.filter(item => item && typeof item.price === 'number') : [];
   const cartCount = validCart.reduce((total, item) => total + (item.quantity || 1), 0);
 
-  const { isAuthenticated, user, isLoading } = useAuthStore();
+  const { isAuthenticated, user, isLoading, unreadNotificationsCount } = useAuthStore();
 
   const isAdmin = isAuthenticated && user && (user.role === 'admin' || user.email?.toLowerCase() === 'admin@gmail.com');
   
-  // Dummy notification count for authenticated users
-  const unreadNotifications = 3; 
+  const unreadNotifications = unreadNotificationsCount; 
 
   const renderUserIcon = () => {
     if (isAuthenticated && user) {

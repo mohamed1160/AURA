@@ -90,7 +90,14 @@ export default function UserMenu({ isOpen, onClose }) {
                 <Link to="/account" onClick={onClose} className="px-4 py-2.5 text-xs text-[#3D2B0E] hover:bg-[#FAF7F2] hover:text-[#C89A3D] transition-colors">My Account</Link>
                 <Link to="/account/orders" onClick={onClose} className="px-4 py-2.5 text-xs text-[#3D2B0E] hover:bg-[#FAF7F2] hover:text-[#C89A3D] transition-colors">My Orders</Link>
                 <Link to="/wishlist" onClick={onClose} className="px-4 py-2.5 text-xs text-[#3D2B0E] hover:bg-[#FAF7F2] hover:text-[#C89A3D] transition-colors">Wishlist</Link>
-                <Link to="/account/notifications" onClick={onClose} className="px-4 py-2.5 text-xs text-[#3D2B0E] hover:bg-[#FAF7F2] hover:text-[#C89A3D] transition-colors">Notifications</Link>
+                <Link to="/account/notifications" onClick={onClose} className="px-4 py-2.5 text-xs text-[#3D2B0E] hover:bg-[#FAF7F2] hover:text-[#C89A3D] transition-colors flex items-center justify-between">
+                  <span>Notifications</span>
+                  {useAuthStore.getState().unreadNotificationsCount > 0 && (
+                    <span className="w-4 h-4 rounded-full bg-[#C89A3D] text-white text-[9px] font-bold flex items-center justify-center">
+                      {useAuthStore.getState().unreadNotificationsCount}
+                    </span>
+                  )}
+                </Link>
                 <Link to="/account/settings" onClick={onClose} className="px-4 py-2.5 text-xs text-[#3D2B0E] hover:bg-[#FAF7F2] hover:text-[#C89A3D] transition-colors">Settings</Link>
                 <div className="h-px bg-[#ECE6DD]/50 my-1"></div>
                 <button onClick={handleLogout} className="text-left px-4 py-2.5 text-xs text-[#3D2B0E] hover:bg-[#FAF7F2] hover:text-red-500 transition-colors">

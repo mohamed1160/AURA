@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Bell, CheckCircle, Package, Tag, Award, Sparkles, Check, Trash2 } from 'lucide-react';
 
+import { useAuthStore } from '../../store/useAuthStore';
+
 const INITIAL_NOTIFICATIONS = [
   {
     id: 'NOTIF-1',
@@ -34,6 +36,7 @@ const INITIAL_NOTIFICATIONS = [
 export default function Notifications() {
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
   const [toastMessage, setToastMessage] = useState(null);
+  const markAllNotificationsRead = useAuthStore((state) => state.markAllNotificationsRead);
 
   const triggerToast = (msg) => {
     setToastMessage(msg);
@@ -42,6 +45,7 @@ export default function Notifications() {
 
   const handleMarkAllRead = () => {
     setNotifications(notifications.map((n) => ({ ...n, isRead: true })));
+    markAllNotificationsRead();
     triggerToast('All notifications marked as read! 👁️');
   };
 

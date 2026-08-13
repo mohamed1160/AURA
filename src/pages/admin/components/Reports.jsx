@@ -39,159 +39,14 @@ import {
   UserPlus,
   Repeat,
 } from 'lucide-react';
-import { getAdminData } from '../../../services/adminMockData';
+import { getAdminData, getRealSalesChartData, getRealSalesByCategory } from '../../../services/adminMockData';
 
 // ── Data Generators ──
-const generateDailyRevenueData = (grain = 'Daily') => {
-  if (grain === 'Weekly') {
-    return [
-      { date: 'Week 1 (May 1-7)', sales: 98000 },
-      { date: 'Week 2 (May 8-14)', sales: 112000 },
-      { date: 'Week 3 (May 15-21)', sales: 104000 },
-      { date: 'Week 4 (May 22-31)', sales: 135000 },
-    ];
-  }
-  if (grain === 'Monthly') {
-    return [
-      { date: 'Jan 2024', sales: 180000 },
-      { date: 'Feb 2024', sales: 210000 },
-      { date: 'Mar 2024', sales: 245000 },
-      { date: 'Apr 2024', sales: 227000 },
-      { date: 'May 2024', sales: 286450 },
-    ];
-  }
-  return [
-    { date: 'May 1', sales: 12000 },
-    { date: 'May 3', sales: 19500 },
-    { date: 'May 6', sales: 17200 },
-    { date: 'May 8', sales: 24000 },
-    { date: 'May 11', sales: 21000 },
-    { date: 'May 13', sales: 32000 },
-    { date: 'May 16', sales: 26000 },
-    { date: 'May 18', sales: 29000 },
-    { date: 'May 21', sales: 24000 },
-    { date: 'May 23', sales: 36000 },
-    { date: 'May 26', sales: 42000 },
-    { date: 'May 28', sales: 34000 },
-    { date: 'May 31', sales: 45000 },
-  ];
-};
-
-const generateDailyOrdersData = (grain = 'Daily') => {
-  if (grain === 'Weekly') {
-    return [
-      { date: 'Week 1', orders: 280 },
-      { date: 'Week 2', orders: 320 },
-      { date: 'Week 3', orders: 295 },
-      { date: 'Week 4', orders: 353 },
-    ];
-  }
-  if (grain === 'Monthly') {
-    return [
-      { date: 'Jan', orders: 810 },
-      { date: 'Feb', orders: 940 },
-      { date: 'Mar', orders: 1100 },
-      { date: 'Apr', orders: 1050 },
-      { date: 'May', orders: 1248 },
-    ];
-  }
-  return [
-    { date: 'May 1', orders: 40 },
-    { date: 'May 3', orders: 85 },
-    { date: 'May 6', orders: 62 },
-    { date: 'May 8', orders: 78 },
-    { date: 'May 11', orders: 54 },
-    { date: 'May 13', orders: 92 },
-    { date: 'May 16', orders: 71 },
-    { date: 'May 18', orders: 83 },
-    { date: 'May 21', orders: 65 },
-    { date: 'May 23', orders: 98 },
-    { date: 'May 26', orders: 110 },
-    { date: 'May 28', orders: 88 },
-    { date: 'May 31', orders: 124 },
-  ];
-};
-
-const SALES_CHANNELS = [
-  { name: 'Direct', value: 45.2, visitors: '42,500', revenue: 129475, growth: '+28.4%', color: '#7C3AED' },
-  { name: 'Organic Search', value: 26.8, visitors: '24,100', revenue: 76768, growth: '+19.2%', color: '#D97706' },
-  { name: 'Social Media', value: 15.6, visitors: '18,300', revenue: 44686, growth: '+34.1%', color: '#10B981' },
-  { name: 'Referral', value: 7.2, visitors: '6,400', revenue: 20624, growth: '+12.5%', color: '#EF4444' },
-  { name: 'Email', value: 5.2, visitors: '4,800', revenue: 14895, growth: '+8.9%', color: '#3B82F6' },
-];
-
-const SALES_BY_CATEGORY = [
-  { category: 'T-Shirts', revenue: 86430, orders: 398, percentage: 30.2, unitsSold: 480, growth: '+24.5%' },
-  { category: 'Polos', revenue: 64250, orders: 276, percentage: 22.4, unitsSold: 310, growth: '+18.2%' },
-  { category: 'Hoodies', revenue: 48310, orders: 198, percentage: 16.9, unitsSold: 215, growth: '+15.7%' },
-  { category: 'Accessories', revenue: 35120, orders: 156, percentage: 12.3, unitsSold: 190, growth: '+31.0%' },
-  { category: 'Jackets', revenue: 27680, orders: 120, percentage: 9.7, unitsSold: 135, growth: '+11.4%' },
-  { category: 'Footwear', revenue: 18660, orders: 100, percentage: 6.5, unitsSold: 110, growth: '+9.8%' },
-  { category: 'Bags', revenue: 6000, orders: 50, percentage: 2.0, unitsSold: 55, growth: '+5.2%' },
-];
-
-const TOP_PRODUCTS = [
-  {
-    sku: 'AUR-TS-001',
-    name: 'AURA Pharaoh T-Shirt',
-    category: 'T-Shirts',
-    price: 450,
-    revenue: 25430,
-    unitsSold: 125,
-    conversion: '3.4%',
-    image: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=100&auto=format&fit=crop&q=80',
-  },
-  {
-    sku: 'AUR-PL-002',
-    name: 'AURA Ankh Polo',
-    category: 'Polos',
-    price: 650,
-    revenue: 18250,
-    unitsSold: 98,
-    conversion: '2.9%',
-    image: 'https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=100&auto=format&fit=crop&q=80',
-  },
-  {
-    sku: 'AUR-HD-003',
-    name: 'AURA Scarab Hoodie',
-    category: 'Hoodies',
-    price: 950,
-    revenue: 16890,
-    unitsSold: 87,
-    conversion: '2.5%',
-    image: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=100&auto=format&fit=crop&q=80',
-  },
-  {
-    sku: 'AUR-JK-005',
-    name: 'AURA Premium Jacket',
-    category: 'Jackets',
-    price: 1800,
-    revenue: 14750,
-    unitsSold: 64,
-    conversion: '2.1%',
-    image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=100&auto=format&fit=crop&q=80',
-  },
-  {
-    sku: 'AUR-CP-004',
-    name: 'AURA Horus Cap',
-    category: 'Accessories',
-    price: 250,
-    revenue: 9230,
-    unitsSold: 73,
-    conversion: '4.1%',
-    image: 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=100&auto=format&fit=crop&q=80',
-  },
-  {
-    sku: 'AUR-SW-006',
-    name: 'AURA Bastet Sweatshirt',
-    category: 'Sweatshirts',
-    price: 750,
-    revenue: 8400,
-    unitsSold: 45,
-    conversion: '2.7%',
-    image: 'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=100&auto=format&fit=crop&q=80',
-  },
-];
+const generateDailyRevenueData = () => [];
+const generateDailyOrdersData = () => [];
+const SALES_CHANNELS = [];
+const SALES_BY_CATEGORY = [];
+const TOP_PRODUCTS = [];
 
 export default function Reports() {
   const adminData = getAdminData();
@@ -213,24 +68,9 @@ export default function Reports() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  // Export CSV
-  const handleExportReport = () => {
-    const headers = ['Category', 'Revenue (EGP)', 'Orders', 'Percentage'];
-    const rows = SALES_BY_CATEGORY.map((c) => [c.category, c.revenue, c.orders, `${c.percentage}%`]);
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `AURA_Store_Performance_Report.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    triggerToast('Store Performance Report exported to CSV! 📥');
-  };
-
-  const revenueData = useMemo(() => generateDailyRevenueData(revenueGrain), [revenueGrain]);
-  const ordersData = useMemo(() => generateDailyOrdersData(ordersGrain), [ordersGrain]);
+  const revenueData = useMemo(() => getRealSalesChartData(revenueGrain === 'Weekly' ? '14d' : revenueGrain === 'Monthly' ? '30d' : '7d'), [revenueGrain]);
+  const ordersData = useMemo(() => getRealSalesChartData(ordersGrain === 'Weekly' ? '14d' : ordersGrain === 'Monthly' ? '30d' : '7d'), [ordersGrain]);
+  const salesByCategory = useMemo(() => getRealSalesByCategory(), []);
 
   return (
     <div className="flex flex-col gap-6 font-sans text-gray-800 relative">

@@ -15,7 +15,7 @@ import profileBg from '../../assets/images/backgrounds/profile-bg.PNG';
 import pharaohIcon from '../../assets/images/pharaoh_icon.png';
 
 export default function AccountLayout() {
-  const { user, logout } = useAuthStore();
+  const { user, logout, unreadNotificationsCount } = useAuthStore();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -29,7 +29,7 @@ export default function AccountLayout() {
     { name: 'Wishlist', path: '/account/wishlist', icon: <Heart size={18} /> },
     { name: 'Addresses', path: '/account/addresses', icon: <MapPin size={18} /> },
     { name: 'Payment Methods', path: '/account/payment-methods', icon: <CreditCard size={18} /> },
-    { name: 'Notifications', path: '/account/notifications', icon: <Bell size={18} />, badge: 2 },
+    { name: 'Notifications', path: '/account/notifications', icon: <Bell size={18} />, badge: unreadNotificationsCount > 0 ? unreadNotificationsCount : null },
     { name: 'Settings', path: '/account/settings', icon: <Settings size={18} /> },
   ];
 

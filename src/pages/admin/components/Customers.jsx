@@ -135,14 +135,21 @@ export default function Customers() {
   /* ── Filtering ── */
   const filteredCustomers = useMemo(() => {
     return customers.filter((customer) => {
-      const q = search.toLowerCase();
-      const matchesSearch =
-        customer.name.toLowerCase().includes(q) ||
-        customer.email.toLowerCase().includes(q) ||
-        (customer.phone && customer.phone.includes(search)) ||
-        (customer.id && customer.id.toLowerCase().includes(q));
+      if (!customer) return false;
+      const q = (search || '').toLowerCase();
 
-      const matchesStatus = statusFilter === 'All' || customer.status === statusFilter;
+      const nameStr = (customer.name || `${customer.firstName || ''} ${customer.lastName || ''}`).trim() || 'Customer';
+      const emailStr = customer.email || '';
+      const phoneStr = customer.phone || '';
+      const idStr = customer.id || '';
+
+      const matchesSearch =
+        nameStr.toLowerCase().includes(q) ||
+        emailStr.toLowerCase().includes(q) ||
+        phoneStr.includes(search) ||
+        idStr.toLowerCase().includes(q);
+
+      const matchesStatus = statusFilter === 'All' || (customer.status || 'Active') === statusFilter;
 
       return matchesSearch && matchesStatus;
     });
@@ -155,12 +162,12 @@ export default function Customers() {
       let aVal, bVal;
       switch (sortConfig.key) {
         case 'name':
-          aVal = a.name;
-          bVal = b.name;
+          aVal = (a.name || `${a.firstName || ''} ${a.lastName || ''}`).trim();
+          bVal = (b.name || `${b.firstName || ''} ${b.lastName || ''}`).trim();
           break;
         case 'email':
-          aVal = a.email;
-          bVal = b.email;
+          aVal = a.email || '';
+          bVal = b.email || '';
           break;
         case 'phone':
           aVal = a.phone || '';
@@ -175,12 +182,12 @@ export default function Customers() {
           bVal = b.totalPurchases || 0;
           break;
         case 'joinedDate':
-          aVal = new Date(a.joinedDate).getTime() || 0;
-          bVal = new Date(b.joinedDate).getTime() || 0;
+          aVal = new Date(a.joinedDate || a.registeredAt || 0).getTime() || 0;
+          bVal = new Date(b.joinedDate || b.registeredAt || 0).getTime() || 0;
           break;
         case 'status':
-          aVal = a.status;
-          bVal = b.status;
+          aVal = a.status || 'Active';
+          bVal = b.status || 'Active';
           break;
         default:
           return 0;
@@ -501,22 +508,23 @@ export default function Customers() {
             <tbody>
               {paginatedCustomers.length > 0 ? (
                 paginatedCustomers.map((customer, idx) => {
-                  const isActive = customer.status === 'Active';
+                  const displayName = (customer.name || `${customer.firstName || ''} ${customer.lastName || ''}`).trim() || 'Customer';
+                  const isActive = (customer.status || 'Active') === 'Active';
                   const isVip = (customer.totalPurchases || 0) >= VIP_THRESHOLD;
                   return (
                     <tr
-                      key={customer.id}
+                      key={customer.id || customer.email || idx}
                       className="border-b last:border-b-0 hover:bg-black/5 transition-colors"
                       style={{ borderColor: 'var(--admin-border)' }}
                     >
                       <td className="p-4 pl-5 text-xs font-bold" style={{ color: 'var(--admin-text)' }}>
-                        {customer.id}
+                        {customer.id || `CUS-${idx + 1}`}
                       </td>
                       <td className="p-4">
                         <div className="flex items-center gap-2.5">
-                          <Avatar name={customer.name} idx={idx} size={32} />
+                          <Avatar name={displayName} idx={idx} size={32} />
                           <div className="flex items-center gap-1.5">
-                            <span className="font-medium text-xs">{customer.name}</span>
+                            <span className="font-medium text-xs">{displayName}</span>
                             {isVip && (
                               <span
                                 className="text-[9px] font-bold px-1.5 py-0.5 rounded-full"
@@ -528,11 +536,11 @@ export default function Customers() {
                           </div>
                         </div>
                       </td>
-                      <td className="p-4 text-xs">{customer.email}</td>
-                      <td className="p-4 text-xs" style={{ color: 'var(--admin-text-secondary)' }}>{customer.phone}</td>
-                      <td className="p-4 text-xs">{customer.ordersCount}</td>
+                      <td className="p-4 text-xs">{customer.email || 'N/A'}</td>
+                      <td className="p-4 text-xs" style={{ color: 'var(--admin-text-secondary)' }}>{customer.phone || 'N/A'}</td>
+                      <td className="p-4 text-xs">{customer.ordersCount || 0}</td>
                       <td className="p-4 text-xs font-semibold">EGP {(customer.totalPurchases || 0).toLocaleString()}</td>
-                      <td className="p-4 text-xs" style={{ color: 'var(--admin-text-secondary)' }}>{formatDate(customer.joinedDate)}</td>
+                      <td className="p-4 text-xs" style={{ color: 'var(--admin-text-secondary)' }}>{formatDate(customer.joinedDate || customer.registeredAt)}</td>
                       <td className="p-4">
                         <span
                           className="text-[11px] font-medium px-2.5 py-1 rounded-full"

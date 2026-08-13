@@ -184,6 +184,24 @@ export const useAuthStore = create((set, get) => ({
     set({ user: newUserData });
   },
 
+  unreadNotificationsCount: (() => {
+    try {
+      const stored = localStorage.getItem('aura_unread_notifications');
+      return stored !== null ? parseInt(stored, 10) : 2;
+    } catch {
+      return 2;
+    }
+  })(),
+
+  markAllNotificationsRead: () => {
+    try {
+      localStorage.setItem('aura_unread_notifications', '0');
+    } catch (e) {
+      console.error(e);
+    }
+    set({ unreadNotificationsCount: 0 });
+  },
+
   checkAuth: async () => {
     set({ isLoading: true });
     try {

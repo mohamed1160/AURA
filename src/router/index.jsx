@@ -44,6 +44,7 @@ import Banners       from '../pages/admin/components/Banners'
 import Notifications from '../pages/admin/components/Notifications'
 import Settings      from '../pages/admin/components/Settings'
 import Messages      from '../pages/admin/components/Messages'
+import Points        from '../pages/admin/components/Points'
 
 /* ── Placeholder pages ───────────────────────────── */
 const ComingSoon = ({ name }) => (
@@ -151,6 +152,7 @@ export default function AppRouter() {
             <Route path="banners"       element={<Banners />} />
             <Route path="notifications" element={<Notifications />} />
             <Route path="messages"      element={<Messages />} />
+            <Route path="points"        element={<Points />} />
             <Route path="settings"      element={<Settings />} />
           </Route>
         </Routes>
