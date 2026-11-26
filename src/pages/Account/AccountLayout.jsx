@@ -28,13 +28,28 @@ export default function AccountLayout() {
     { name: 'My Orders', path: '/account/orders', icon: <Package size={18} /> },
     { name: 'Wishlist', path: '/account/wishlist', icon: <Heart size={18} /> },
     { name: 'Addresses', path: '/account/addresses', icon: <MapPin size={18} /> },
-    { name: 'Payment Methods', path: '/account/payment-methods', icon: <CreditCard size={18} /> },
     { name: 'Notifications', path: '/account/notifications', icon: <Bell size={18} />, badge: unreadNotificationsCount > 0 ? unreadNotificationsCount : null },
     { name: 'Settings', path: '/account/settings', icon: <Settings size={18} /> },
   ];
 
   const fullName = user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Mohamed Ahmed' : 'Mohamed Ahmed';
   const email = user?.email || 'mohamed.dev@gmail.com';
+
+  const memberSinceDate = user ? (() => {
+    const raw = user.createdAt || user.joinedDate || user.registeredAt;
+    if (raw) {
+      try {
+        const d = new Date(raw);
+        if (!isNaN(d.getTime())) {
+          return `Since ${d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    const today = new Date();
+    return `Since ${today.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`;
+  })() : `Since ${new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`;
 
   return (
     <div
@@ -69,7 +84,7 @@ export default function AccountLayout() {
               <span>AURA MEMBER</span>
             </div>
 
-            <p className="text-[11px] text-gray-400 mt-2 font-medium">Since March 2024</p>
+            <p className="text-[11px] text-[#C89A3D] font-bold mt-2">{memberSinceDate}</p>
 
             {/* Sidebar Links */}
             <nav className="w-full mt-6 flex flex-col gap-1.5 text-left border-t border-gray-100 pt-4">

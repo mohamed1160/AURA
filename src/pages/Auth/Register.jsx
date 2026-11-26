@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Eye, EyeOff, Loader2, Mail, Lock, Apple, User, Phone } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Mail, Lock, Apple, User, Phone, CheckCircle, Sparkles } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
 import authBg from '../../assets/images/auth-bg.png';
 import mobileRegisterBg from '../../assets/images/mobile-register-bg.png';
@@ -34,6 +34,9 @@ const getPasswordStrength = (password) => {
 const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isCustomLoading, setIsCustomLoading] = useState(false);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+
   const { register: registerAction, isLoading: authLoading, isAuthenticated, error: authError } = useAuthStore();
   const navigate = useNavigate();
   const location = useLocation();
@@ -41,10 +44,10 @@ const Register = () => {
   const from = location.state?.from?.pathname || '/account';
 
   useEffect(() => {
-    if (!authLoading && isAuthenticated) {
+    if (!authLoading && isAuthenticated && !showSuccessModal && !isCustomLoading) {
       navigate(from, { replace: true });
     }
-  }, [isAuthenticated, authLoading, navigate, from]);
+  }, [isAuthenticated, authLoading, navigate, from, showSuccessModal, isCustomLoading]);
 
   const {
     register,
@@ -68,18 +71,30 @@ const Register = () => {
 
   const onSubmit = async (data) => {
     try {
+      setIsCustomLoading(true);
       // Exclude confirmPassword when sending to backend
       const { confirmPassword, ...userData } = data;
+
+      // 2-second loader delay
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+
       const success = await registerAction(userData);
+      setIsCustomLoading(false);
+
       if (success) {
-        navigate(from, { replace: true });
+        setShowSuccessModal(true);
+        // Auto redirect after 2 seconds
+        setTimeout(() => {
+          navigate(from, { replace: true });
+        }, 2000);
       }
     } catch (err) {
+      setIsCustomLoading(false);
       console.error('Registration failed:', err);
     }
   };
 
-  const isSubmittingForm = isSubmitting || authLoading;
+  const isSubmittingForm = isSubmitting || authLoading || isCustomLoading;
 
   return (
     <div className="min-h-screen relative font-[family-name:var(--font-sans)] flex flex-col justify-center items-center pt-24 pb-12 overflow-y-auto">
@@ -334,6 +349,47 @@ const Register = () => {
           </motion.div>
         </div>
       </div>
+
+      {/* ── 2-Second Loader Overlay ── */}
+      {isCustomLoading && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/60 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white p-8 rounded-3xl shadow-2xl border border-[#ECE6DD] flex flex-col items-center gap-4 text-center max-w-xs mx-4">
+            <div className="relative w-16 h-16 flex items-center justify-center">
+              <div className="absolute inset-0 rounded-full border-4 border-[#C89A3D]/20 border-t-[#C89A3D] animate-spin"></div>
+              <img src={scarabIcon} alt="AURA" className="w-8 h-8 object-contain animate-pulse" />
+            </div>
+            <div>
+              <h4 className="text-base font-bold text-gray-900">Creating Your Account...</h4>
+              <p className="text-xs text-gray-500 mt-1">Please wait a moment while we set up your AURA profile.</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Account Created Successfully Modal Pop-up ── */}
+      {showSuccessModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-[#ECE6DD] flex flex-col items-center text-center gap-4 animate-scaleUp">
+            <div className="w-16 h-16 rounded-full bg-[#C89A3D]/15 text-[#C89A3D] flex items-center justify-center shadow-inner">
+              <CheckCircle size={36} className="text-[#C89A3D]" />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-gray-900 tracking-tight">Account Created Successfully!</h3>
+              <p className="text-xs text-gray-500 mt-1.5 leading-relaxed">
+                Welcome to AURA! Your account is active. Redirecting you to your account...
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate(from, { replace: true })}
+              className="w-full py-3 px-4 bg-[#C89A3D] hover:bg-[#b58832] text-white text-xs font-bold rounded-xl shadow-md transition-colors cursor-pointer flex items-center justify-center gap-2 mt-2"
+            >
+              <Sparkles size={16} />
+              <span>Continue to My Account</span>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -89,7 +89,10 @@ const MOCK_USER_ORDERS = [
   },
 ];
 
+import { useAuthStore } from '../../store/useAuthStore';
+
 export default function Orders() {
+  const { user } = useAuthStore();
   const [activeFilter, setActiveFilter] = useState('All');
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
@@ -99,9 +102,14 @@ export default function Orders() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const filteredOrders = MOCK_USER_ORDERS.filter((ord) => {
+  const allOrders = JSON.parse(localStorage.getItem('aura_customer_orders') || '[]');
+  const userOrders = allOrders.filter(
+    (o) => o.customer?.email?.toLowerCase() === user?.email?.toLowerCase()
+  );
+
+  const filteredOrders = userOrders.filter((ord) => {
     if (activeFilter === 'All') return true;
-    return ord.status === activeFilter;
+    return (ord.status || ord.orderStatus) === activeFilter;
   });
 
   return (

@@ -17,34 +17,40 @@ import {
   Gift,
   Award,
   Tag,
+  Upload,
+  X,
 } from 'lucide-react';
 import pharaohIcon from '../../assets/images/pharaoh_icon.png';
+import ankhIcon from '../../assets/images/ankh_icon.png';
+import pyramidIcon from '../../assets/images/pyramid_icon.png';
+import scarabIcon from '../../assets/images/scarab_icon.png';
 
 export default function Profile() {
   const { user, updateUser } = useAuthStore();
   const [toastMessage, setToastMessage] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
+  const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
 
-  // Form State initialized from User state (or fallbacks)
+  // Form State initialized from User state (or clean fallbacks)
   const [profileForm, setProfileForm] = useState({
-    firstName: user?.firstName || 'Mohamed',
-    lastName: user?.lastName || 'Ahmed',
-    email: user?.email || 'mohamed.dev@gmail.com',
-    phone: user?.phone || '+20 012 345 6789',
-    address: user?.address || 'Building 12, 90th Street, New Cairo',
-    city: user?.city || 'Cairo',
+    firstName: user?.firstName || '',
+    lastName: user?.lastName || '',
+    email: user?.email || '',
+    phone: user?.phone || '',
+    address: user?.address || '',
+    city: user?.city || '',
   });
 
   // Sync if user state changes
   useEffect(() => {
     if (user) {
       setProfileForm({
-        firstName: user.firstName || 'Mohamed',
-        lastName: user.lastName || 'Ahmed',
-        email: user.email || 'mohamed.dev@gmail.com',
-        phone: user.phone || '+20 012 345 6789',
-        address: user.address || 'Building 12, 90th Street, New Cairo',
-        city: user.city || 'Cairo',
+        firstName: user.firstName || '',
+        lastName: user.lastName || '',
+        email: user.email || '',
+        phone: user.phone || '',
+        address: user.address || '',
+        city: user.city || '',
       });
     }
   }, [user]);
@@ -68,35 +74,40 @@ export default function Profile() {
     triggerToast('Profile information updated successfully! ✨');
   };
 
-  const fullName = `${profileForm.firstName} ${profileForm.lastName}`.trim();
+  const handleFileUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        triggerToast('File size must be smaller than 5MB ⚠️');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64Url = reader.result;
+        updateUser({ avatar: base64Url });
+        setIsAvatarModalOpen(false);
+        triggerToast('Profile picture updated successfully! ✨');
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
-  // Mock Recent Orders
-  const recentOrders = [
-    {
-      id: 'AURA-1024',
-      itemsCount: 3,
-      date: '20 May 2024',
-      total: 'EGP 2,450',
-      status: 'Delivered',
-      statusColor: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-    },
-    {
-      id: 'AURA-1023',
-      itemsCount: 2,
-      date: '15 May 2024',
-      total: 'EGP 1,850',
-      status: 'Shipped',
-      statusColor: 'bg-amber-100 text-amber-800 border-amber-200',
-    },
-    {
-      id: 'AURA-1022',
-      itemsCount: 1,
-      date: '10 May 2024',
-      total: 'EGP 650',
-      status: 'Processing',
-      statusColor: 'bg-blue-100 text-blue-800 border-blue-200',
-    },
-  ];
+  const handleSelectPreset = (presetImg) => {
+    updateUser({ avatar: presetImg });
+    setIsAvatarModalOpen(false);
+    triggerToast('Profile picture updated! 👑');
+  };
+
+  const fullName = `${profileForm.firstName} ${profileForm.lastName}`.trim() || 'Valued Customer';
+
+  // Real User Orders & Metrics
+  const allOrders = JSON.parse(localStorage.getItem('aura_customer_orders') || '[]');
+  const userOrders = allOrders.filter(
+    (o) => o.customer?.email?.toLowerCase() === user?.email?.toLowerCase()
+  );
+  const totalOrdersCount = userOrders.length;
+  const totalSpentAmount = userOrders.reduce((sum, o) => sum + (o.total || 0), 0);
+  const availablePoints = user?.availablePoints || 0;
 
   return (
     <div className="flex flex-col gap-8 font-sans text-gray-800 relative">
@@ -114,14 +125,14 @@ export default function Profile() {
         <p className="text-xs text-gray-500 mt-1">Manage your information, orders and preferences</p>
       </div>
 
-      {/* ── 4 Top Stat Cards (Matching Screenshot 1:1) ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* ── 3 Top Stat Cards ── */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 gap-4">
         {/* Card 1: Total Orders */}
         <div className="bg-[#FAF6EC]/80 p-5 rounded-2xl border border-[#C89A3D]/20 flex flex-col items-center text-center shadow-xs hover:shadow-md transition-all">
           <div className="w-10 h-10 rounded-full bg-white text-[#C89A3D] flex items-center justify-center mb-2 shadow-2xs">
             <ShoppingBag size={20} />
           </div>
-          <p className="text-2xl font-extrabold text-gray-900">12</p>
+          <p className="text-2xl font-extrabold text-gray-900">{totalOrdersCount}</p>
           <span className="text-xs font-bold text-gray-700 mt-0.5">Total Orders</span>
           <Link to="/account/orders" className="text-[11px] font-semibold text-[#C89A3D] hover:underline mt-2">
             View all orders
@@ -133,7 +144,7 @@ export default function Profile() {
           <div className="w-10 h-10 rounded-full bg-white text-[#C89A3D] flex items-center justify-center mb-2 shadow-2xs font-bold text-base">
             £
           </div>
-          <p className="text-xl font-extrabold text-gray-900">EGP 24,650</p>
+          <p className="text-xl font-extrabold text-gray-900">EGP {totalSpentAmount.toLocaleString()}</p>
           <span className="text-xs font-bold text-gray-700 mt-0.5">Total Spent</span>
           <span className="text-[11px] font-medium text-gray-400 mt-2">From all time</span>
         </div>
@@ -143,23 +154,11 @@ export default function Profile() {
           <div className="w-10 h-10 rounded-full bg-white text-[#C89A3D] flex items-center justify-center mb-2 shadow-2xs">
             <Award size={20} />
           </div>
-          <p className="text-2xl font-extrabold text-gray-900">650</p>
+          <p className="text-2xl font-extrabold text-gray-900">{availablePoints}</p>
           <span className="text-xs font-bold text-gray-700 mt-0.5">AURA Points</span>
-          <span className="text-[11px] font-semibold text-[#C89A3D] cursor-pointer hover:underline mt-2">
+          <Link to="/shop" className="text-[11px] font-semibold text-[#C89A3D] cursor-pointer hover:underline mt-2">
             Earn more points
-          </span>
-        </div>
-
-        {/* Card 4: Available Offers */}
-        <div className="bg-[#FAF6EC]/80 p-5 rounded-2xl border border-[#C89A3D]/20 flex flex-col items-center text-center shadow-xs hover:shadow-md transition-all">
-          <div className="w-10 h-10 rounded-full bg-white text-[#C89A3D] flex items-center justify-center mb-2 shadow-2xs">
-            <Tag size={20} />
-          </div>
-          <p className="text-2xl font-extrabold text-gray-900">5</p>
-          <span className="text-xs font-bold text-gray-700 mt-0.5">Available Offers</span>
-          <span className="text-[11px] font-semibold text-[#C89A3D] cursor-pointer hover:underline mt-2">
-            View all offers
-          </span>
+          </Link>
         </div>
       </div>
 
@@ -187,8 +186,9 @@ export default function Profile() {
               </div>
               <button
                 type="button"
-                onClick={() => triggerToast('Avatar upload modal opened 📷')}
+                onClick={() => setIsAvatarModalOpen(true)}
                 className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#C89A3D] text-white flex items-center justify-center shadow-md hover:bg-[#b58832] transition-colors cursor-pointer border-2 border-white"
+                title="Change Profile Picture"
               >
                 <Camera size={13} />
               </button>
@@ -301,14 +301,6 @@ export default function Profile() {
             </Link>
 
             <Link
-              to="/account/payment-methods"
-              className="p-3 bg-gray-50/80 hover:bg-[#FAF6EC] hover:text-[#C89A3D] rounded-2xl border border-gray-100 flex flex-col items-center justify-center gap-2 transition-all cursor-pointer group"
-            >
-              <CreditCard size={22} className="text-gray-500 group-hover:text-[#C89A3D]" />
-              <span className="font-bold text-[11px]">Payment Methods</span>
-            </Link>
-
-            <Link
               to="/account/notifications"
               className="p-3 bg-gray-50/80 hover:bg-[#FAF6EC] hover:text-[#C89A3D] rounded-2xl border border-gray-100 flex flex-col items-center justify-center gap-2 transition-all cursor-pointer group relative"
             >
@@ -354,36 +346,106 @@ export default function Profile() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {recentOrders.map((ord) => (
-                <tr key={ord.id} className="hover:bg-gray-50/60 transition-colors">
-                  <td className="py-3.5 px-4 font-bold text-gray-900">
-                    <div>
-                      <span>Order #{ord.id}</span>
-                      <span className="text-[10px] text-gray-400 font-normal block">{ord.itemsCount} items</span>
-                    </div>
-                  </td>
-                  <td className="py-3.5 px-4 text-gray-500">{ord.date}</td>
-                  <td className="py-3.5 px-4 font-extrabold text-gray-900">{ord.total}</td>
-                  <td className="py-3.5 px-4">
-                    <span className={`inline-block px-3 py-1 rounded-full text-[10px] font-bold border ${ord.statusColor}`}>
-                      {ord.status}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 text-right">
-                    <Link
-                      to="/account/orders"
-                      className="text-xs font-bold text-gray-800 hover:text-[#C89A3D] inline-flex items-center gap-1"
-                    >
-                      <span>View Details</span>
-                      <ChevronRight size={14} />
-                    </Link>
+              {userOrders.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="py-8 text-center text-gray-400 text-xs font-medium">
+                    No orders placed yet. Start shopping to view your order history here!
                   </td>
                 </tr>
-              ))}
+              ) : (
+                userOrders.slice(0, 3).map((ord) => (
+                  <tr key={ord.id} className="hover:bg-gray-50/60 transition-colors">
+                    <td className="py-3.5 px-4 font-bold text-gray-900">
+                      <div>
+                        <span>Order #{ord.id}</span>
+                        <span className="text-[10px] text-gray-400 font-normal block">{(ord.items || []).length} items</span>
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4 text-gray-500">{ord.createdAt ? new Date(ord.createdAt).toLocaleDateString() : 'Recent'}</td>
+                    <td className="py-3.5 px-4 font-extrabold text-gray-900">EGP {(ord.total || 0).toLocaleString()}</td>
+                    <td className="py-3.5 px-4">
+                      <span className="inline-block px-3 py-1 rounded-full text-[10px] font-bold border bg-amber-50 text-amber-700 border-amber-200">
+                        {ord.orderStatus || ord.paymentStatus || 'Processing'}
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4 text-right">
+                      <Link
+                        to="/account/orders"
+                        className="text-xs font-bold text-gray-800 hover:text-[#C89A3D] inline-flex items-center gap-1"
+                      >
+                        <span>View Details</span>
+                        <ChevronRight size={14} />
+                      </Link>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
       </div>
+
+      {/* ── Avatar Selection / Upload Modal ── */}
+      {isAvatarModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-[#ECE6DD] flex flex-col gap-5 relative animate-scaleUp">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+              <div>
+                <h3 className="text-base font-bold text-gray-900">Change Profile Picture</h3>
+                <p className="text-xs text-gray-500 mt-0.5">Upload your image or pick an AURA preset avatar</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsAvatarModalOpen(false)}
+                className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {/* Upload From Device Button */}
+            <label className="w-full py-4 px-4 bg-[#FAF6EC] hover:bg-[#F5EEDC] border-2 border-dashed border-[#C89A3D]/40 rounded-2xl flex items-center justify-center gap-3 cursor-pointer transition-all text-[#C89A3D] font-bold text-xs shadow-2xs">
+              <Upload size={18} />
+              <span>Upload Photo from Device</span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleFileUpload}
+                className="hidden"
+              />
+            </label>
+
+            {/* Or Select Preset Avatars */}
+            <div>
+              <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-3">
+                Or Choose an AURA Preset Avatar
+              </span>
+              <div className="grid grid-cols-4 gap-3">
+                {[
+                  { name: 'Pharaoh', img: pharaohIcon },
+                  { name: 'Ankh', img: ankhIcon },
+                  { name: 'Pyramid', img: pyramidIcon },
+                  { name: 'Scarab', img: scarabIcon },
+                ].map((preset, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => handleSelectPreset(preset.img)}
+                    className="flex flex-col items-center gap-1.5 p-2 bg-gray-50 hover:bg-[#FAF6EC] rounded-2xl border border-gray-100 hover:border-[#C89A3D] transition-all cursor-pointer group"
+                  >
+                    <div className="w-14 h-14 rounded-full bg-[#1A1A1A] p-1 border-2 border-[#C89A3D] overflow-hidden flex items-center justify-center shadow-xs">
+                      <img src={preset.img} alt={preset.name} className="w-full h-full object-cover rounded-full" />
+                    </div>
+                    <span className="text-[10px] font-semibold text-gray-600 group-hover:text-[#C89A3D]">
+                      {preset.name}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
-}
+};

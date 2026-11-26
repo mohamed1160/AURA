@@ -24,7 +24,15 @@ import { getAdminData } from '../../../services/adminMockData';
 const INITIAL_BANNERS = [];
 
 export default function Banners() {
-  const [banners, setBanners] = useState(INITIAL_BANNERS);
+  const [banners, setBanners] = useState(() => {
+    try {
+      const stored = localStorage.getItem('aura_admin_banners');
+      if (stored) return JSON.parse(stored);
+    } catch (e) {
+      console.error(e);
+    }
+    return [];
+  });
 
   // Search & Filter state
   const [searchQuery, setSearchQuery] = useState('');
@@ -62,11 +70,11 @@ export default function Banners() {
   };
 
   // Stats Calculations
-  const totalBannersCount = 18; // Screenshot display total
-  const activeCount = useMemo(() => banners.filter((b) => b.status === 'Active').length + 10, [banners]);
-  const scheduledCount = useMemo(() => banners.filter((b) => b.status === 'Scheduled').length + 2, [banners]);
+  const totalBannersCount = banners.length;
+  const activeCount = useMemo(() => banners.filter((b) => b.status === 'Active').length, [banners]);
+  const scheduledCount = useMemo(() => banners.filter((b) => b.status === 'Scheduled').length, [banners]);
   const inactiveCount = useMemo(() => banners.filter((b) => b.status === 'Inactive').length, [banners]);
-  const totalViewsDisplay = '245.8K';
+  const totalViewsDisplay = useMemo(() => banners.reduce((sum, b) => sum + (b.views || 0), 0).toLocaleString(), [banners]);
 
   // Location Badge Styles
   const getLocationBadgeStyle = (loc) => {

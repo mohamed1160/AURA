@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { MapPin, Plus, Edit3, Trash2, Check, Sparkles, X, Building, Phone, User } from 'lucide-react';
 import { GOVERNORATE_RATES } from '../../utils/shippingRates';
 
-const INITIAL_ADDRESSES = [
+import { useAuthStore } from '../../store/useAuthStore';
+
+const DEFAULT_FALLBACK_ADDRESSES = [
   {
     id: 'ADDR-1',
     title: 'Home (Default)',
@@ -13,33 +15,49 @@ const INITIAL_ADDRESSES = [
     city: 'New Cairo',
     governorate: 'Cairo',
   },
-  {
-    id: 'ADDR-2',
-    title: 'Work / Office',
-    isDefault: false,
-    fullName: 'Mohamed Ahmed',
-    phone: '+20 111 876 5432',
-    street: 'Floor 4, Smart Village Building B12',
-    city: '6th of October',
-    governorate: 'Giza',
-  },
 ];
 
 export default function Addresses() {
-  const [addresses, setAddresses] = useState(INITIAL_ADDRESSES);
+  const { user } = useAuthStore();
+  const userEmailKey = user?.email ? user.email.toLowerCase() : 'guest';
+
+  const [addresses, setAddresses] = useState(() => {
+    try {
+      const stored = localStorage.getItem(`aura_user_addresses_${userEmailKey}`);
+      if (stored) {
+        return JSON.parse(stored);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+    return DEFAULT_FALLBACK_ADDRESSES;
+  });
+
   const [toastMessage, setToastMessage] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingAddress, setEditingAddress] = useState(null);
 
+  const userFullName = user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : '';
+
   const [addressForm, setAddressForm] = useState({
     title: 'Home',
-    fullName: 'Mohamed Ahmed',
-    phone: '+20 012 345 6789',
+    fullName: userFullName || 'Mohamed Ahmed',
+    phone: user?.phone || '+20 012 345 6789',
     street: '',
     city: 'Cairo',
     governorate: 'Cairo',
     isDefault: false,
   });
+
+  const persistAddresses = (newAddresses) => {
+    setAddresses(newAddresses);
+    try {
+      localStorage.setItem(`aura_user_addresses_${userEmailKey}`, JSON.stringify(newAddresses));
+      localStorage.setItem('aura_current_user_addresses', JSON.stringify(newAddresses));
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
   const triggerToast = (msg) => {
     setToastMessage(msg);
@@ -48,13 +66,14 @@ export default function Addresses() {
 
   const handleSetDefault = (id) => {
     const updated = addresses.map((a) => ({ ...a, isDefault: a.id === id }));
-    setAddresses(updated);
+    persistAddresses(updated);
     triggerToast('Default shipping address updated! 📌');
   };
 
   const handleDelete = (id, title) => {
     if (window.confirm(`Delete address "${title}"?`)) {
-      setAddresses(addresses.filter((a) => a.id !== id));
+      const updated = addresses.filter((a) => a.id !== id);
+      persistAddresses(updated);
       triggerToast(`Address "${title}" deleted. 🗑️`);
     }
   };
@@ -63,12 +82,12 @@ export default function Addresses() {
     setEditingAddress(null);
     setAddressForm({
       title: 'Home',
-      fullName: 'Mohamed Ahmed',
-      phone: '+20 012 345 6789',
+      fullName: userFullName || 'Mohamed Ahmed',
+      phone: user?.phone || '+20 012 345 6789',
       street: '',
       city: 'Cairo',
       governorate: 'Cairo',
-      isDefault: false,
+      isDefault: addresses.length === 0,
     });
     setIsModalOpen(true);
   };
@@ -89,11 +108,10 @@ export default function Addresses() {
 
   const handleSaveAddress = (e) => {
     e.preventDefault();
+    let updated;
     if (editingAddress) {
-      setAddresses(
-        addresses.map((a) =>
-          a.id === editingAddress.id ? { ...a, ...addressForm } : a
-        )
+      updated = addresses.map((a) =>
+        a.id === editingAddress.id ? { ...a, ...addressForm } : a
       );
       triggerToast(`Address "${addressForm.title}" updated! 🏡`);
     } else {
@@ -101,9 +119,15 @@ export default function Addresses() {
         id: `ADDR-${Date.now().toString().slice(-4)}`,
         ...addressForm,
       };
-      setAddresses([...addresses, newAddr]);
+      if (addressForm.isDefault) {
+        updated = addresses.map((a) => ({ ...a, isDefault: false }));
+        updated.push(newAddr);
+      } else {
+        updated = [...addresses, newAddr];
+      }
       triggerToast(`New shipping address added! 📍`);
     }
+    persistAddresses(updated);
     setIsModalOpen(false);
   };
 

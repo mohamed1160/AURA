@@ -13,7 +13,9 @@ export default function ProductCard({ product }) {
   const wishlist = useShopStore((state) => state.wishlist);
   const addToCart = useShopStore((state) => state.addToCart);
   
-  const isWishlisted = wishlist.includes(product.id);
+  const isWishlisted = wishlist.some(
+    (item) => (typeof item === "object" ? item.id : item) === product.id
+  );
   const hasSecondaryImage = product.images?.length > 1;
 
   const handleAddToCart = (e) => {
@@ -92,7 +94,7 @@ export default function ProductCard({ product }) {
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              toggleWishlist(product.id);
+              toggleWishlist(product);
             }}
             aria-label="Add to wishlist"
             className="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-white/90 backdrop-blur-md shadow-sm flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95"

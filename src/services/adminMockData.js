@@ -1,3 +1,5 @@
+import { PRODUCT_CATALOG, toAdminProduct } from './productCatalog';
+
 /* ═══════════════════════════════════════════════════════════════
    AURA Admin — Real-Time Live Statistics & Charts Service
    Calculates all dashboard metrics & charts dynamically from actual website data
@@ -218,6 +220,7 @@ export const getAdminData = () => {
   };
 
   return {
+    products: PRODUCT_CATALOG.map(toAdminProduct),
     customers: registeredUsers,
     messages: contactMessages,
     orders,
@@ -242,3 +245,4 @@ export const resetAdminData = () => {
   localStorage.removeItem('aura_customer_orders');
   localStorage.removeItem('aura_admin_customer_points');
 };
+

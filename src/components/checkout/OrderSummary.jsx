@@ -25,19 +25,40 @@ export default function OrderSummary({ cart, control, register, watch, selectedM
   // Calculate Final Total (No tax as requested)
   const { total } = calculateTotals(cart || [], shippingCost, discountAmount);
 
-  const handleApplyCoupon = async (e) => {
+  const handleApplyCoupon = (e) => {
     e.preventDefault();
     if (!couponCode) return;
     setCouponError("");
-    
+
+    const codeClean = couponCode.trim().toUpperCase();
+
+    // Read Admin Promo Codes from localStorage
+    let adminPromos = [];
     try {
-      const result = await applyCouponMutation.mutateAsync(couponCode);
-      if (result && result.discount) {
-        setDiscountAmount(result.discount);
+      adminPromos = JSON.parse(localStorage.getItem('aura_admin_promos') || '[]');
+    } catch (err) {
+      console.error(err);
+    }
+
+    const matchedPromo = adminPromos.find(
+      (p) => p.code?.toUpperCase() === codeClean && (p.status === 'Active' || p.status === 'Active / Scheduled')
+    );
+
+    if (matchedPromo) {
+      let calcDiscount = 0;
+      const val = parseFloat(matchedPromo.discountValue || matchedPromo.value || 10);
+      const isPct = (matchedPromo.discountType || matchedPromo.type || '').toLowerCase().includes('percent');
+      if (isPct) {
+        calcDiscount = Math.round(subtotal * (val / 100));
       } else {
-        setDiscountAmount(200);
+        calcDiscount = val;
       }
-    } catch (error) {
+      setDiscountAmount(calcDiscount);
+      setCouponError("");
+    } else if (codeClean === 'AURA20' || codeClean === 'WELCOME10') {
+      setDiscountAmount(codeClean === 'AURA20' ? Math.round(subtotal * 0.2) : 100);
+      setCouponError("");
+    } else {
       setCouponError("Invalid or expired coupon code.");
       setDiscountAmount(0);
     }

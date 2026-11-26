@@ -20,89 +20,9 @@ const PERIODS = [
   { key: '90d', label: 'Last 3 Months' },
 ];
 
-const SALES_BY_PERIOD = {
-  '7d': [
-    { day: 'May 25', sales: 18000, orders: 22 },
-    { day: 'May 26', sales: 24000, orders: 40 },
-    { day: 'May 27', sales: 21000, orders: 35 },
-    { day: 'May 28', sales: 33000, orders: 60 },
-    { day: 'May 29', sales: 27000, orders: 47 },
-    { day: 'May 30', sales: 30000, orders: 55 },
-    { day: 'May 31', sales: 37000, orders: 65 },
-  ],
-  '14d': [
-    { day: 'May 18', sales: 12000, orders: 18 },
-    { day: 'May 19', sales: 15000, orders: 25 },
-    { day: 'May 20', sales: 19000, orders: 30 },
-    { day: 'May 21', sales: 16000, orders: 28 },
-    { day: 'May 22', sales: 22000, orders: 38 },
-    { day: 'May 23', sales: 20000, orders: 34 },
-    { day: 'May 24', sales: 17000, orders: 29 },
-    { day: 'May 25', sales: 18000, orders: 22 },
-    { day: 'May 26', sales: 24000, orders: 40 },
-    { day: 'May 27', sales: 21000, orders: 35 },
-    { day: 'May 28', sales: 33000, orders: 60 },
-    { day: 'May 29', sales: 27000, orders: 47 },
-    { day: 'May 30', sales: 30000, orders: 55 },
-    { day: 'May 31', sales: 37000, orders: 65 },
-  ],
-  '30d': [
-    { day: 'May 1',  sales: 9000,  orders: 14 },
-    { day: 'May 5',  sales: 14000, orders: 22 },
-    { day: 'May 10', sales: 18000, orders: 30 },
-    { day: 'May 13', sales: 13000, orders: 21 },
-    { day: 'May 16', sales: 20000, orders: 35 },
-    { day: 'May 19', sales: 17000, orders: 28 },
-    { day: 'May 22', sales: 25000, orders: 42 },
-    { day: 'May 25', sales: 18000, orders: 22 },
-    { day: 'May 28', sales: 33000, orders: 60 },
-    { day: 'May 31', sales: 37000, orders: 65 },
-  ],
-  '90d': [
-    { day: 'Mar 1',  sales: 55000, orders: 88 },
-    { day: 'Mar 15', sales: 72000, orders: 110 },
-    { day: 'Apr 1',  sales: 63000, orders: 95 },
-    { day: 'Apr 15', sales: 80000, orders: 125 },
-    { day: 'May 1',  sales: 70000, orders: 105 },
-    { day: 'May 15', sales: 90000, orders: 140 },
-    { day: 'May 31', sales: 125000, orders: 190 },
-  ],
-};
-
-const TOP_PRODUCTS = [
-  { name: 'AURA Pharaoh T-Shirt', sold: 312, revenue: 'EGP 46,800' },
-  { name: 'AURA Ankh Polo',       sold: 210, revenue: 'EGP 31,500' },
-  { name: 'AURA Scarab Hoodie',   sold: 189, revenue: 'EGP 28,350' },
-  { name: 'AURA Horus Cap',       sold: 153, revenue: 'EGP 12,240' },
-  { name: 'AURA Premium Jacket',  sold: 128, revenue: 'EGP 25,600' },
-];
-
-const RECENT_ORDERS = [
-  { id: '#1054', customer: 'Ahmed Mohamed', date: 'May 31, 2024', amount: 'EGP 1,250', status: 'Pending Payment' },
-  { id: '#1053', customer: 'Sara Ali',      date: 'May 31, 2024', amount: 'EGP 2,350', status: 'Processing' },
-  { id: '#1052', customer: 'Omar Hassan',   date: 'May 30, 2024', amount: 'EGP 980',   status: 'Shipped' },
-  { id: '#1051', customer: 'Nour Ahmed',    date: 'May 30, 2024', amount: 'EGP 1,780', status: 'Delivered' },
-  { id: '#1050', customer: 'Youssef Tarek', date: 'May 29, 2024', amount: 'EGP 2,100', status: 'Cancelled' },
-];
-
-const NEW_CUSTOMERS = [
-  { name: 'Mina Sameh',   date: 'May 31, 2024', orders: 1 },
-  { name: 'Heba Mostafa', date: 'May 31, 2024', orders: 1 },
-  { name: 'Karim Adel',   date: 'May 30, 2024', orders: 2 },
-  { name: 'Nada Ashraf',  date: 'May 30, 2024', orders: 1 },
-  { name: 'Mostafa Ali',  date: 'May 29, 2024', orders: 1 },
-];
-
-const ORDERS_STATUS = [
-  { label: 'Pending Payment', value: 32,  percent: '2.6%',  color: '#e8c352' },
-  { label: 'Processing',      value: 254, percent: '20.4%', color: '#5b8def' },
-  { label: 'Shipped',         value: 312, percent: '25.0%', color: '#7c6ef2' },
-  { label: 'Delivered',       value: 586, percent: '47.0%', color: '#2fbf82' },
-  { label: 'Cancelled',       value: 64,  percent: '5.0%',  color: '#f0605c' },
-];
-
 const STATUS_STYLES = {
   'Pending Payment': { bg: 'var(--admin-yellow-bg)', color: '#a07910' },
+  Pending:           { bg: 'var(--admin-yellow-bg)', color: '#a07910' },
   Processing:        { bg: 'var(--admin-blue-bg)',   color: '#2e5fb8' },
   Shipped:           { bg: 'var(--admin-purple-bg)', color: '#5340c4' },
   Delivered:         { bg: 'var(--admin-green-bg)',  color: '#1a8a5a' },
@@ -493,6 +413,51 @@ export default function Overview() {
   const orderStatusData = useMemo(() => getRealOrderStatusBreakdown(), []);
   const totalOrders     = useMemo(() => orderStatusData.reduce((s, o) => s + o.value, 0), [orderStatusData]);
 
+  const realTopProducts = useMemo(() => {
+    const productMap = {};
+    const orders = adminData.orders || [];
+    orders.forEach((o) => {
+      (o.items || []).forEach((item) => {
+        const name = item.name || 'Product';
+        if (!productMap[name]) {
+          productMap[name] = { name, sold: 0, revenue: 0 };
+        }
+        productMap[name].sold += item.quantity || 1;
+        productMap[name].revenue += (item.price || 0) * (item.quantity || 1);
+      });
+    });
+    return Object.values(productMap)
+      .sort((a, b) => b.sold - a.sold)
+      .slice(0, 5)
+      .map((p) => ({
+        ...p,
+        revenue: `EGP ${p.revenue.toLocaleString()}`,
+      }));
+  }, [adminData.orders]);
+
+  const realRecentOrders = useMemo(() => {
+    const orders = adminData.orders || [];
+    return orders.slice(0, 5).map((o) => {
+      const custName = o.customer?.fullName || o.customer?.name || (o.shipping ? o.shipping.fullName : 'Guest Customer');
+      return {
+        id: o.id ? `#${o.id}` : '#1001',
+        customerName: custName,
+        date: o.createdAt ? new Date(o.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recent',
+        amount: `EGP ${(o.total || 0).toLocaleString()}`,
+        status: o.orderStatus || o.paymentStatus || 'Processing',
+      };
+    });
+  }, [adminData.orders]);
+
+  const realNewCustomers = useMemo(() => {
+    const customers = adminData.customers || [];
+    return customers.slice(0, 5).map((c) => ({
+      name: c.name || `${c.firstName || ''} ${c.lastName || ''}`.trim() || 'New User',
+      date: c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Today',
+      orders: c.ordersCount || 0,
+    }));
+  }, [adminData.customers]);
+
   /* close calendar on outside click */
   useEffect(() => {
     function handle(e) { if (calRef.current && !calRef.current.contains(e.target)) setCalOpen(false); }
@@ -627,25 +592,29 @@ export default function Overview() {
             </div>
           </div>
           <div className="flex flex-col">
-            {TOP_PRODUCTS.map((p, i) => (
-              <div
-                key={p.name}
-                className="flex items-center justify-between py-3 cursor-pointer hover:bg-gray-50 rounded-[8px] px-1 -mx-1 transition-colors"
-                style={{ borderTop: i > 0 ? '1px solid var(--admin-border)' : 'none' }}
-                onClick={() => navigate('/admin/products')}
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Avatar name={p.name} size={30} />
-                  <p className="text-sm font-medium truncate" style={{ color: 'var(--admin-text)', maxWidth: 130 }}>
-                    {p.name}
-                  </p>
+            {realTopProducts.length === 0 ? (
+              <p className="py-8 text-center text-xs text-gray-400">No top products yet. Sales data will appear here once orders are placed!</p>
+            ) : (
+              realTopProducts.map((p, i) => (
+                <div
+                  key={p.name + i}
+                  className="flex items-center justify-between py-3 cursor-pointer hover:bg-gray-50 rounded-[8px] px-1 -mx-1 transition-colors"
+                  style={{ borderTop: i > 0 ? '1px solid var(--admin-border)' : 'none' }}
+                  onClick={() => navigate('/admin/products')}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Avatar name={p.name} size={30} />
+                    <p className="text-sm font-medium truncate" style={{ color: 'var(--admin-text)', maxWidth: 130 }}>
+                      {p.name}
+                    </p>
+                  </div>
+                  <div className="flex gap-5 shrink-0">
+                    <span className="w-8 text-right text-sm" style={{ color: 'var(--admin-text-secondary)' }}>{p.sold}</span>
+                    <span className="w-20 text-right text-sm font-medium" style={{ color: 'var(--admin-text)' }}>{p.revenue}</span>
+                  </div>
                 </div>
-                <div className="flex gap-5 shrink-0">
-                  <span className="w-8 text-right text-sm" style={{ color: 'var(--admin-text-secondary)' }}>{p.sold}</span>
-                  <span className="w-20 text-right text-sm font-medium" style={{ color: 'var(--admin-text)' }}>{p.revenue}</span>
-                </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </Panel>
       </div>
@@ -679,32 +648,40 @@ export default function Overview() {
                 </tr>
               </thead>
               <tbody>
-                {RECENT_ORDERS.map(o => {
-                  const st = STATUS_STYLES[o.status];
-                  return (
-                    <tr
-                      key={o.id}
-                      className="hover:bg-gray-50 cursor-pointer transition-colors"
-                      style={{ borderTop: '1px solid var(--admin-border)' }}
-                      onClick={() => navigate('/admin/orders')}
-                    >
-                      <td className="py-3 pr-4 font-medium text-[13px]" style={{ color: 'var(--admin-text)' }}>{o.id}</td>
-                      <td className="py-3 pr-4">
-                        <div className="flex items-center gap-2">
-                          <Avatar name={o.customer.name} size={24} />
-<span className="text-[13px] whitespace-nowrap" style={{ color: 'var(--admin-text)' }}>{o.customer.name}</span>
-                        </div>
-                      </td>
-                      <td className="py-3 pr-4 text-[13px]" style={{ color: 'var(--admin-text)' }}>{o.amount}</td>
-                      <td className="py-3">
-                        <span className="text-[11px] font-medium px-2.5 py-1 rounded-full whitespace-nowrap"
-                          style={{ background: st.bg, color: st.color }}>
-                          {o.status}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
+                {realRecentOrders.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="py-8 text-center text-xs text-gray-400 font-medium">
+                      No orders placed yet.
+                    </td>
+                  </tr>
+                ) : (
+                  realRecentOrders.map(o => {
+                    const st = STATUS_STYLES[o.status] || STATUS_STYLES['Processing'];
+                    return (
+                      <tr
+                        key={o.id}
+                        className="hover:bg-gray-50 cursor-pointer transition-colors"
+                        style={{ borderTop: '1px solid var(--admin-border)' }}
+                        onClick={() => navigate('/admin/orders')}
+                      >
+                        <td className="py-3 pr-4 font-medium text-[13px]" style={{ color: 'var(--admin-text)' }}>{o.id}</td>
+                        <td className="py-3 pr-4">
+                          <div className="flex items-center gap-2">
+                            <Avatar name={o.customerName} size={24} />
+                            <span className="text-[13px] whitespace-nowrap" style={{ color: 'var(--admin-text)' }}>{o.customerName}</span>
+                          </div>
+                        </td>
+                        <td className="py-3 pr-4 text-[13px]" style={{ color: 'var(--admin-text)' }}>{o.amount}</td>
+                        <td className="py-3">
+                          <span className="text-[11px] font-medium px-2.5 py-1 rounded-full whitespace-nowrap"
+                            style={{ background: st.bg, color: st.color }}>
+                            {o.status}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>
@@ -735,23 +712,31 @@ export default function Overview() {
                 </tr>
               </thead>
               <tbody>
-                {NEW_CUSTOMERS.map(c => (
-                  <tr
-                    key={c.name}
-                    className="hover:bg-gray-50 cursor-pointer transition-colors"
-                    style={{ borderTop: '1px solid var(--admin-border)' }}
-                    onClick={() => navigate('/admin/customers')}
-                  >
-                    <td className="py-3 pr-4">
-                      <div className="flex items-center gap-2">
-                        <Avatar name={c.name} size={24} />
-                        <span className="text-[13px] whitespace-nowrap" style={{ color: 'var(--admin-text)' }}>{c.name}</span>
-                      </div>
+                {realNewCustomers.length === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="py-8 text-center text-xs text-gray-400 font-medium">
+                      No registered customers yet.
                     </td>
-                    <td className="py-3 pr-4 text-[13px] whitespace-nowrap" style={{ color: 'var(--admin-text-secondary)' }}>{c.date}</td>
-                    <td className="py-3 text-right text-[13px] font-medium" style={{ color: 'var(--admin-text)' }}>{c.orders}</td>
                   </tr>
-                ))}
+                ) : (
+                  realNewCustomers.map(c => (
+                    <tr
+                      key={c.name}
+                      className="hover:bg-gray-50 cursor-pointer transition-colors"
+                      style={{ borderTop: '1px solid var(--admin-border)' }}
+                      onClick={() => navigate('/admin/customers')}
+                    >
+                      <td className="py-3 pr-4">
+                        <div className="flex items-center gap-2">
+                          <Avatar name={c.name} size={24} />
+                          <span className="text-[13px] whitespace-nowrap" style={{ color: 'var(--admin-text)' }}>{c.name}</span>
+                        </div>
+                      </td>
+                      <td className="py-3 pr-4 text-[13px] whitespace-nowrap" style={{ color: 'var(--admin-text-secondary)' }}>{c.date}</td>
+                      <td className="py-3 text-right text-[13px] font-medium" style={{ color: 'var(--admin-text)' }}>{c.orders}</td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>

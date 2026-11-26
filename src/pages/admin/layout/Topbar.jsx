@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { Search, Bell, ChevronDown, Menu } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Search, Bell, ChevronDown, Menu, ArrowLeft } from 'lucide-react';
 import { useAdminStore } from '../../../store/useAdminStore';
 
 export default function Topbar({ mobileSidebarOpen, setMobileSidebarOpen, isMobile }) {
+  const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const admin = useAdminStore((s) => s.admin) ?? { name: 'Admin', role: 'Super Admin', avatar: null };
   const notificationsCount = useAdminStore((s) => s.unreadCount) ?? 0;
@@ -18,7 +20,7 @@ export default function Topbar({ mobileSidebarOpen, setMobileSidebarOpen, isMobi
         fontFamily: 'var(--admin-font)',
       }}
     >
-      {/* ── Left: hamburger (mobile) or search (desktop) ── */}
+      {/* ── Left: hamburger (mobile), Back button & search ── */}
       <div className="flex items-center gap-3 flex-1 min-w-0">
         {isMobile ? (
           <button
@@ -39,6 +41,18 @@ export default function Topbar({ mobileSidebarOpen, setMobileSidebarOpen, isMobi
             <Menu size={18} />
           </button>
         )}
+
+        {/* Back Button */}
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[10px] border border-gray-200 hover:bg-gray-100 transition-colors shrink-0 cursor-pointer shadow-2xs"
+          style={{ color: 'var(--admin-text)' }}
+          title="Go Back"
+        >
+          <ArrowLeft size={15} className="text-[#C89A3D]" />
+          <span className="hidden sm:inline">Back</span>
+        </button>
 
         {/* Search bar */}
         <div className="relative flex-1 max-w-[400px]">

@@ -1,9 +1,9 @@
 import { create } from 'zustand';
+import { authService } from '../api/auth';
 
 const USERS_STORAGE_KEY = 'aura_registered_users';
 const CURRENT_USER_KEY = 'aura_current_user';
 
-// Default initial accounts (Includes Admin)
 const DEFAULT_USERS = [
   {
     firstName: 'Admin',
@@ -24,7 +24,6 @@ const getStoredUsers = () => {
     }
     return JSON.parse(users);
   } catch (error) {
-    console.error('Error reading registered users from localStorage:', error);
     return DEFAULT_USERS;
   }
 };
@@ -33,7 +32,7 @@ const saveStoredUsers = (users) => {
   try {
     localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
   } catch (error) {
-    console.error('Error saving registered users to localStorage:', error);
+    console.error(error);
   }
 };
 
@@ -60,95 +59,136 @@ export const useAuthStore = create((set, get) => ({
     const cleanEmail = email.trim().toLowerCase();
     const cleanPassword = password.trim();
 
-    return new Promise((resolve, reject) => {
-      setTimeout(() => {
-        const users = getStoredUsers();
-        const foundUser = users.find(
-          (u) => u.email.trim().toLowerCase() === cleanEmail
-        );
+    // 1. Try Strapi Backend
+    try {
+      const strapiRes = await authService.login({ identifier: cleanEmail, password: cleanPassword });
+      if (strapiRes?.user) {
+        const u = strapiRes.user;
+        const userData = {
+          id: u.id,
+          email: u.email,
+          firstName: u.firstName || u.username,
+          lastName: u.lastName || '',
+          name: `${u.firstName || u.username} ${u.lastName || ''}`.trim(),
+          phone: u.phone || '',
+          role: cleanEmail === 'admin@gmail.com' ? 'admin' : (u.role?.type || 'user'),
+          availablePoints: u.availablePoints || 0,
+          registeredAt: u.registeredAt || u.createdAt,
+        };
 
-        if (!foundUser) {
-          const errMsg = 'This email is not registered, please create an account first';
-          set({ isLoading: false, error: errMsg });
-          reject(new Error(errMsg));
-          return;
-        }
-
-        if (foundUser.password !== cleanPassword) {
-          const errMsg = 'Incorrect password';
-          set({ isLoading: false, error: errMsg });
-          reject(new Error(errMsg));
-          return;
-        }
-
-        // Login successful
-        const { password: _, ...userData } = foundUser;
-        if (cleanEmail === 'admin@gmail.com') {
-          userData.role = 'admin';
-        }
-
-        try {
-          localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(userData));
-        } catch (e) {
-          console.error(e);
-        }
-
+        localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(userData));
         set({ user: userData, isAuthenticated: true, isLoading: false, error: null });
-        resolve(userData);
-      }, 300);
-    });
+        return userData;
+      }
+    } catch (e) {
+      console.log('Strapi auth login attempt fallback to local:', e.message);
+    }
+
+    // 2. Fallback to Local Account
+    const users = getStoredUsers();
+    const foundUser = users.find(
+      (u) => u.email.trim().toLowerCase() === cleanEmail
+    );
+
+    if (!foundUser) {
+      const errMsg = 'This email is not registered, please create an account first';
+      set({ isLoading: false, error: errMsg });
+      throw new Error(errMsg);
+    }
+
+    if (foundUser.password !== cleanPassword) {
+      const errMsg = 'Incorrect password';
+      set({ isLoading: false, error: errMsg });
+      throw new Error(errMsg);
+    }
+
+    const { password: _, ...userData } = foundUser;
+    if (cleanEmail === 'admin@gmail.com') {
+      userData.role = 'admin';
+    }
+
+    localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(userData));
+    set({ user: userData, isAuthenticated: true, isLoading: false, error: null });
+    return userData;
   },
 
   register: async (formData) => {
     set({ isLoading: true, error: null });
 
     const cleanEmail = formData.email?.trim().toLowerCase();
+    const isSystemAdmin = cleanEmail === 'admin@gmail.com';
 
-    return new Promise((resolve, reject) => {
-      setTimeout(() => {
-        const users = getStoredUsers();
-
-        const exists = users.some(
-          (u) => u.email.trim().toLowerCase() === cleanEmail
-        );
-
-        if (exists) {
-          const errMsg = 'This email is already registered, you can log in directly';
-          set({ isLoading: false, error: errMsg });
-          reject(new Error(errMsg));
-          return;
-        }
-
-        const isSystemAdmin = cleanEmail === 'admin@gmail.com';
-        const newUser = {
-          firstName: formData.firstName || '',
-          lastName: formData.lastName || '',
-          email: cleanEmail,
-          phone: formData.phone || '',
-          password: formData.password,
+    // 1. Try Strapi Backend
+    try {
+      const strapiRes = await authService.register(formData);
+      if (strapiRes?.user) {
+        const u = strapiRes.user;
+        const userData = {
+          id: u.id,
+          email: u.email,
+          firstName: u.firstName || formData.firstName,
+          lastName: u.lastName || formData.lastName,
+          name: `${formData.firstName || ''} ${formData.lastName || ''}`.trim(),
+          phone: u.phone || formData.phone,
           role: isSystemAdmin ? 'admin' : 'user',
-          createdAt: new Date().toISOString(),
+          availablePoints: u.availablePoints || 0,
+          registeredAt: new Date().toISOString(),
         };
 
-        const updatedUsers = [...users, newUser];
-        saveStoredUsers(updatedUsers);
+        localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(userData));
+        set({ user: userData, isAuthenticated: true, isLoading: false, error: null });
+        return userData;
+      }
+    } catch (e) {
+      console.log('Strapi auth register attempt fallback to local:', e.message);
+    }
 
-        const { password: _, ...userSession } = newUser;
+    // 2. Fallback to Local Account
+    const users = getStoredUsers();
+    const exists = users.some(
+      (u) => u.email.trim().toLowerCase() === cleanEmail
+    );
 
-        try {
-          localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(userSession));
-        } catch (e) {
-          console.error(e);
-        }
+    if (exists) {
+      const errMsg = 'This email is already registered, you can log in directly';
+      set({ isLoading: false, error: errMsg });
+      throw new Error(errMsg);
+    }
 
-        set({ user: userSession, isAuthenticated: true, isLoading: false, error: null });
-        resolve(userSession);
-      }, 300);
-    });
+    const newUser = {
+      id: `CUS-${Date.now().toString().slice(-4)}`,
+      firstName: formData.firstName || '',
+      lastName: formData.lastName || '',
+      name: `${formData.firstName || ''} ${formData.lastName || ''}`.trim(),
+      email: cleanEmail,
+      phone: formData.phone || '',
+      password: formData.password,
+      role: isSystemAdmin ? 'admin' : 'user',
+      ordersCount: 0,
+      totalPurchases: 0,
+      pointsEarned: 0,
+      pointsRedeemed: 0,
+      availablePoints: 0,
+      wishlistCount: 0,
+      addressesCount: 0,
+      status: 'Active',
+      registeredAt: new Date().toISOString(),
+      joinedDate: new Date().toISOString(),
+      createdAt: new Date().toISOString(),
+    };
+
+    const updatedUsers = [...users, newUser];
+    saveStoredUsers(updatedUsers);
+
+    const { password: _, ...userSession } = newUser;
+    localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(userSession));
+    set({ user: userSession, isAuthenticated: true, isLoading: false, unreadNotificationsCount: 1, error: null });
+    return userSession;
   },
 
   logout: async () => {
     try {
+      await authService.logout();
       localStorage.removeItem(CURRENT_USER_KEY);
     } catch (e) {
       console.error(e);
@@ -164,19 +204,7 @@ export const useAuthStore = create((set, get) => ({
 
     try {
       localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(newUserData));
-    } catch (e) {
-      console.error(e);
-    }
-
-    try {
-      const users = getStoredUsers();
-      const updatedUsers = users.map((u) => {
-        if (u.email?.trim().toLowerCase() === currentUser.email?.trim().toLowerCase()) {
-          return { ...u, ...updatedFields };
-        }
-        return u;
-      });
-      saveStoredUsers(updatedUsers);
+      authService.updateProfile(updatedFields).catch(() => {});
     } catch (e) {
       console.error(e);
     }
@@ -184,27 +212,35 @@ export const useAuthStore = create((set, get) => ({
     set({ user: newUserData });
   },
 
-  unreadNotificationsCount: (() => {
-    try {
-      const stored = localStorage.getItem('aura_unread_notifications');
-      return stored !== null ? parseInt(stored, 10) : 2;
-    } catch {
-      return 2;
-    }
-  })(),
+  unreadNotificationsCount: 2,
 
   markAllNotificationsRead: () => {
-    try {
-      localStorage.setItem('aura_unread_notifications', '0');
-    } catch (e) {
-      console.error(e);
-    }
     set({ unreadNotificationsCount: 0 });
   },
 
   checkAuth: async () => {
     set({ isLoading: true });
     try {
+      const token = localStorage.getItem('aura_jwt_token');
+      if (token) {
+        const me = await authService.getCurrentUser();
+        if (me) {
+          const userData = {
+            id: me.id,
+            email: me.email,
+            firstName: me.firstName || me.username,
+            lastName: me.lastName || '',
+            name: `${me.firstName || me.username} ${me.lastName || ''}`.trim(),
+            phone: me.phone || '',
+            role: me.email === 'admin@gmail.com' ? 'admin' : (me.role?.type || 'user'),
+            availablePoints: me.availablePoints || 0,
+            registeredAt: me.registeredAt || me.createdAt,
+          };
+          set({ user: userData, isAuthenticated: true, isLoading: false, error: null });
+          return;
+        }
+      }
+
       const stored = localStorage.getItem(CURRENT_USER_KEY);
       if (stored) {
         const userData = JSON.parse(stored);

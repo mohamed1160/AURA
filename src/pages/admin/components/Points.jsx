@@ -92,6 +92,31 @@ export default function Points() {
 
     setCustomers(updated);
     localStorage.setItem('aura_admin_customer_points', JSON.stringify(updated));
+
+    // Sync points to user profile in localStorage
+    try {
+      const target = updated.find((c) => c.id === selectedCustomer.id);
+      if (target && target.email) {
+        const regUsers = JSON.parse(localStorage.getItem('aura_registered_users') || '[]');
+        const updatedUsers = regUsers.map((u) =>
+          u.email?.toLowerCase() === target.email.toLowerCase()
+            ? { ...u, availablePoints: target.availablePoints }
+            : u
+        );
+        localStorage.setItem('aura_registered_users', JSON.stringify(updatedUsers));
+
+        const currentUser = JSON.parse(localStorage.getItem('aura_current_user') || 'null');
+        if (currentUser && currentUser.email?.toLowerCase() === target.email.toLowerCase()) {
+          localStorage.setItem(
+            'aura_current_user',
+            JSON.stringify({ ...currentUser, availablePoints: target.availablePoints })
+          );
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+
     triggerToast(
       `${adjustType === 'add' ? 'Added' : 'Deducted'} ${qty} points for ${selectedCustomer.name}! ✨`
     );

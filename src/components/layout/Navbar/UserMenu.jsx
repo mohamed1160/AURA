@@ -3,9 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShieldCheck } from 'lucide-react';
 import { useAuthStore } from '../../../store/useAuthStore';
+import { useShopStore } from '../../../store/useShopStore';
 
 export default function UserMenu({ isOpen, onClose }) {
   const { user, isAuthenticated, logout } = useAuthStore();
+  const wishlist = useShopStore((state) => state.wishlist);
   const navigate = useNavigate();
   const menuRef = useRef(null);
 
@@ -89,7 +91,15 @@ export default function UserMenu({ isOpen, onClose }) {
 
                 <Link to="/account" onClick={onClose} className="px-4 py-2.5 text-xs text-[#3D2B0E] hover:bg-[#FAF7F2] hover:text-[#C89A3D] transition-colors">My Account</Link>
                 <Link to="/account/orders" onClick={onClose} className="px-4 py-2.5 text-xs text-[#3D2B0E] hover:bg-[#FAF7F2] hover:text-[#C89A3D] transition-colors">My Orders</Link>
-                <Link to="/wishlist" onClick={onClose} className="px-4 py-2.5 text-xs text-[#3D2B0E] hover:bg-[#FAF7F2] hover:text-[#C89A3D] transition-colors">Wishlist</Link>
+                <Link to="/account/wishlist" onClick={onClose} className="px-4 py-2.5 text-xs text-[#3D2B0E] hover:bg-[#FAF7F2] hover:text-[#C89A3D] transition-colors flex items-center justify-between">
+                  <span>Wishlist</span>
+                  {wishlist.length > 0 && (
+                    <span className="w-5 h-5 rounded-full bg-[#C89A3D] text-white text-[10px] font-bold flex items-center justify-center shadow-xs">
+                      {wishlist.length}
+                    </span>
+                  )}
+                </Link>
+
                 <Link to="/account/notifications" onClick={onClose} className="px-4 py-2.5 text-xs text-[#3D2B0E] hover:bg-[#FAF7F2] hover:text-[#C89A3D] transition-colors flex items-center justify-between">
                   <span>Notifications</span>
                   {useAuthStore.getState().unreadNotificationsCount > 0 && (

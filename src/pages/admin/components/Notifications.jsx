@@ -28,7 +28,15 @@ import { getAdminData } from '../../../services/adminMockData';
 const INITIAL_NOTIFICATIONS = [];
 
 export default function Notifications() {
-  const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
+  const [notifications, setNotifications] = useState(() => {
+    try {
+      const stored = localStorage.getItem('aura_admin_notifications');
+      if (stored) return JSON.parse(stored);
+    } catch (e) {
+      console.error(e);
+    }
+    return [];
+  });
 
   // Tabs & Search & Filters
   const [activeTab, setActiveTab] = useState('All Notifications');
@@ -84,11 +92,11 @@ export default function Notifications() {
   };
 
   // Stats Calculations
-  const totalSentCount = 2458;
-  const deliveredCount = 2231;
-  const unreadCount = 412;
-  const failedCount = 115;
-  const scheduledCount = 8;
+  const totalSentCount = notifications.length;
+  const deliveredCount = useMemo(() => notifications.filter((n) => n.status === 'Sent' || n.status === 'Delivered').length, [notifications]);
+  const unreadCount = useMemo(() => notifications.filter((n) => n.status === 'Unread').length, [notifications]);
+  const failedCount = useMemo(() => notifications.filter((n) => n.status === 'Failed').length, [notifications]);
+  const scheduledCount = useMemo(() => notifications.filter((n) => n.status === 'Scheduled').length, [notifications]);
 
   // Type badge styling
   const getTypeBadgeStyle = (type) => {
@@ -194,7 +202,40 @@ export default function Notifications() {
       color: 'purple',
     };
 
-    setNotifications([newNotif, ...notifications]);
+    const updatedNotifs = [newNotif, ...notifications];
+    setNotifications(updatedNotifs);
+    try {
+      localStorage.setItem('aura_admin_notifications', JSON.stringify(updatedNotifs));
+
+      // Dispatch to user account notifications
+      const regUsers = JSON.parse(localStorage.getItem('aura_registered_users') || '[]');
+      const userNotifObj = {
+        id: newNotif.id,
+        title: newNotif.title,
+        message: newNotif.content,
+        type: newNotif.type,
+        createdAt: new Date().toISOString(),
+        read: false,
+      };
+
+      if (sendForm.audienceType === 'Specific Customer' && sendForm.specificCustomerEmail) {
+        const targetKey = `aura_user_notifications_${sendForm.specificCustomerEmail.toLowerCase()}`;
+        const userNotifs = JSON.parse(localStorage.getItem(targetKey) || '[]');
+        userNotifs.unshift(userNotifObj);
+        localStorage.setItem(targetKey, JSON.stringify(userNotifs));
+      } else {
+        regUsers.forEach((u) => {
+          if (!u.email) return;
+          const targetKey = `aura_user_notifications_${u.email.toLowerCase()}`;
+          const userNotifs = JSON.parse(localStorage.getItem(targetKey) || '[]');
+          userNotifs.unshift(userNotifObj);
+          localStorage.setItem(targetKey, JSON.stringify(userNotifs));
+        });
+      }
+    } catch (e) {
+      console.error(e);
+    }
+
     setIsSendModalOpen(false);
 
     if (sendForm.scheduleMode === 'Scheduled') {

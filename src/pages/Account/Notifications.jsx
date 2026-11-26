@@ -3,40 +3,40 @@ import { Bell, CheckCircle, Package, Tag, Award, Sparkles, Check, Trash2 } from 
 
 import { useAuthStore } from '../../store/useAuthStore';
 
-const INITIAL_NOTIFICATIONS = [
+const WELCOME_NOTIFICATIONS = [
   {
-    id: 'NOTIF-1',
-    title: 'Order Delivered Successfully! 🚚',
-    message: 'Your order #AURA-1024 containing 3 items has been delivered to your Cairo address.',
-    date: 'Today, 04:30 PM',
+    id: 'NOTIF-WELCOME',
+    title: 'Welcome to AURA! 🎉',
+    message: 'Thank you for joining AURA! Explore our luxury pharaonic and streetwear collections and enjoy an extraordinary shopping experience.',
+    date: 'Just now',
     isRead: false,
-    icon: Package,
-    color: 'bg-emerald-50 text-emerald-600',
-  },
-  {
-    id: 'NOTIF-2',
-    title: 'AURA Points Earned! 👑',
-    message: 'Congratulations! You earned 240 AURA Points on your latest order.',
-    date: 'Yesterday, 11:15 AM',
-    isRead: false,
-    icon: Award,
+    icon: Sparkles,
     color: 'bg-amber-50 text-amber-600',
-  },
-  {
-    id: 'NOTIF-3',
-    title: 'Exclusive Offer Granted! 🔥',
-    message: 'You have been awarded a 20% Discount Voucher for your loyalty: AURA20',
-    date: '25 May 2024, 02:00 PM',
-    isRead: true,
-    icon: Tag,
-    color: 'bg-purple-50 text-purple-600',
   },
 ];
 
 export default function Notifications() {
-  const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
+  const { user, markAllNotificationsRead } = useAuthStore();
+
+  const [notifications, setNotifications] = useState(() => {
+    try {
+      const userKey = `aura_user_notifications_${user?.email?.toLowerCase()}`;
+      const stored = localStorage.getItem(userKey);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) {
+          return parsed.map((item) => ({
+            ...item,
+            icon: item.id === 'NOTIF-WELCOME' ? Sparkles : Package,
+            color: item.id === 'NOTIF-WELCOME' ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600',
+          }));
+        }
+      }
+    } catch {}
+    return WELCOME_NOTIFICATIONS;
+  });
+
   const [toastMessage, setToastMessage] = useState(null);
-  const markAllNotificationsRead = useAuthStore((state) => state.markAllNotificationsRead);
 
   const triggerToast = (msg) => {
     setToastMessage(msg);
@@ -44,7 +44,12 @@ export default function Notifications() {
   };
 
   const handleMarkAllRead = () => {
-    setNotifications(notifications.map((n) => ({ ...n, isRead: true })));
+    const updated = notifications.map((n) => ({ ...n, isRead: true }));
+    setNotifications(updated);
+    try {
+      const userKey = `aura_user_notifications_${user?.email?.toLowerCase()}`;
+      localStorage.setItem(userKey, JSON.stringify(updated));
+    } catch {}
     markAllNotificationsRead();
     triggerToast('All notifications marked as read! 👁️');
   };
@@ -52,6 +57,11 @@ export default function Notifications() {
   const handleClearAll = () => {
     if (window.confirm('Clear all notifications?')) {
       setNotifications([]);
+      try {
+        const userKey = `aura_user_notifications_${user?.email?.toLowerCase()}`;
+        localStorage.setItem(userKey, JSON.stringify([]));
+      } catch {}
+      markAllNotificationsRead();
       triggerToast('Notifications cleared. 🗑️');
     }
   };

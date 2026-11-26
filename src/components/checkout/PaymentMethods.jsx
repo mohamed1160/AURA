@@ -16,8 +16,17 @@ export default function PaymentMethods({ register, errors, watch, setValue, cart
 
   const { total } = calculateTotals(cart || []);
 
-  const walletNumber = "01099887766";
-  const instapayIPA = "aura@instapay";
+  const adminSettings = (() => {
+    try {
+      const s = localStorage.getItem('aura_admin_settings');
+      return s ? JSON.parse(s) : null;
+    } catch {
+      return null;
+    }
+  })();
+
+  const walletNumber = adminSettings?.paymentSettings?.vodafoneCash?.phoneNumber || "01012345678";
+  const instapayIPA = adminSettings?.paymentSettings?.instapay?.handle || "aura@instapay";
 
   const handleCopy = (text, type) => {
     navigator.clipboard.writeText(text);

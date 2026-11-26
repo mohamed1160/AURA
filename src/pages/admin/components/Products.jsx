@@ -122,10 +122,29 @@ const Products = () => {
   const importInputRef = useRef(null);
 
   useEffect(() => {
+    try {
+      const stored = localStorage.getItem('aura_admin_products');
+      if (stored) {
+        setProducts(JSON.parse(stored));
+      } else {
+        const data = getAdminData();
+        const initial = (data.products || []).map((p) => ({ featured: false, ...p }));
+        setProducts(initial);
+        localStorage.setItem('aura_admin_products', JSON.stringify(initial));
+      }
+    } catch {
+      const data = getAdminData();
+      setProducts((data.products || []).map((p) => ({ featured: false, ...p })));
+    }
     const data = getAdminData();
-    setProducts((data.products || []).map((p) => ({ featured: false, ...p })));
     setCategories(data.categories || []);
   }, []);
+
+  useEffect(() => {
+    if (products.length > 0) {
+      localStorage.setItem('aura_admin_products', JSON.stringify(products));
+    }
+  }, [products]);
 
   useEffect(() => {
     setCurrentPage(1);

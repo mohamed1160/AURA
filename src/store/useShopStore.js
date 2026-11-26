@@ -43,13 +43,21 @@ export const useShopStore = create()(
       setDrawerOpen: (isDrawerOpen) => set({ isDrawerOpen }),
 
       wishlist: [],
-      toggleWishlist: (productId) =>
+      toggleWishlist: (product) =>
         set((state) => {
-          const exists = state.wishlist.includes(productId);
+          const targetId = typeof product === "object" ? product.id : product;
+          const exists = state.wishlist.some(
+            (item) => (typeof item === "object" ? item.id : item) === targetId
+          );
+          if (exists) {
+            return {
+              wishlist: state.wishlist.filter(
+                (item) => (typeof item === "object" ? item.id : item) !== targetId
+              ),
+            };
+          }
           return {
-            wishlist: exists
-              ? state.wishlist.filter((id) => id !== productId)
-              : [...state.wishlist, productId],
+            wishlist: [...state.wishlist, product],
           };
         }),
 

@@ -1,20 +1,16 @@
 import { Link } from 'react-router-dom'
-import { useState } from 'react'
 import dividerIcon from '../../../assets/images/hero/dividerLogo.PNG'
+import { useShopStore } from '../../../store/useShopStore';
+import { MOCK_PRODUCTS } from '../../../services/products';
 
-// TEMP placeholders — replace `image` with your real product imports once assets are ready
-// e.g. image: teeWhiteImg  (import teeWhiteImg from '../../../assets/images/products/tee-white.jpg')
-const BEST_SELLERS = [
-  { id: 'tee-white-1', name: 'OVERSIZE T-SHIRT', price: 899,  image: null, link: '/shop' },
-  { id: 'tee-black-1', name: 'OVERSIZE T-SHIRT', price: 899,  image: null, link: '/shop' },
-  { id: 'hoodie-1',    name: 'HOODIE',            price: 1299, image: null, link: '/shop' },
-  { id: 'cap-1',       name: 'CAP',               price: 499,  image: null, link: '/shop' },
-  { id: 'tee-beige-1', name: 'OVERSIZE T-SHIRT', price: 899,  image: null, link: '/shop' },
-  { id: 'tee-black-2', name: 'OVERSIZE T-SHIRT', price: 899,  image: null, link: '/shop' },
-]
+const BEST_SELLERS = MOCK_PRODUCTS.filter((product) => product.isBestSeller).slice(0, 6);
 
 function ProductCard({ product }) {
-  const [wishlisted, setWishlisted] = useState(false)
+  const toggleWishlist = useShopStore((state) => state.toggleWishlist);
+  const wishlist = useShopStore((state) => state.wishlist);
+  const isWishlisted = wishlist.some(
+    (item) => (typeof item === 'object' ? item.id : item) === product.id
+  );
 
   return (
     <div className="group relative flex-shrink-0 w-[160px] sm:w-[190px] lg:w-full flex flex-col border border-[#E7E1D4] bg-white rounded-sm overflow-hidden shadow-2xs hover:shadow-md transition-shadow">
@@ -22,8 +18,9 @@ function ProductCard({ product }) {
       <button
         type="button"
         onClick={(e) => {
-          e.preventDefault()
-          setWishlisted((prev) => !prev)
+          e.preventDefault();
+          e.stopPropagation();
+          toggleWishlist(product);
         }}
         className="absolute top-2.5 right-2.5 z-10 w-6 h-6 flex items-center justify-center cursor-pointer"
         aria-label="Add to wishlist"
@@ -31,8 +28,8 @@ function ProductCard({ product }) {
         <svg
           viewBox="0 0 24 24"
           className="w-[18px] h-[18px] transition-colors duration-200"
-          fill={wishlisted ? 'var(--color-gold)' : 'none'}
-          stroke={wishlisted ? 'var(--color-gold)' : '#C9C2B2'}
+          fill={isWishlisted ? 'var(--color-gold)' : 'none'}
+          stroke={isWishlisted ? 'var(--color-gold)' : '#C9C2B2'}
           strokeWidth="1.5"
         >
           <path d="M12 21s-7.5-4.6-10-9.3C.5 8.4 2 4.8 5.6 4.1c2-.4 3.9.6 5 2.2 1.1-1.6 3-2.6 5-2.2 3.6.7 5.1 4.3 3.6 7.6C19.5 16.4 12 21 12 21z" />
@@ -40,12 +37,12 @@ function ProductCard({ product }) {
       </button>
 
       {/* Product Image */}
-      <Link to="/shop" className="block aspect-square w-full flex items-center justify-center p-5">
+      <Link to="/shop" className="block aspect-square w-full flex items-center justify-center bg-[#F8F5EF]">
         {product.image ? (
           <img
             src={product.image}
             alt={product.name}
-            className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-[#F4F1EA] rounded-sm">
@@ -117,3 +114,5 @@ export default function BestSellersSection() {
     </section>
   )
 }
+
+

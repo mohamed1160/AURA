@@ -63,6 +63,8 @@ const ComingSoon = ({ name }) => (
   </div>
 )
 
+import GlobalBackButton from '../components/common/GlobalBackButton';
+
 /* ── Router ──────────────────────────────────────── */
 export default function AppRouter() {
   const location = useLocation();
@@ -71,6 +73,7 @@ export default function AppRouter() {
   return (
     <>
       {!isAdminRoute && <Navbar />}
+      <GlobalBackButton />
 
       {/* Top Animated Gold Route Loading Indicator Bar */}
       <AnimatePresence mode="wait">

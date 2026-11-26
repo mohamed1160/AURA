@@ -3,6 +3,7 @@
    Wraps mock data with async interface, ready for real API swap.
    ═══════════════════════════════════════════════════════════════ */
 
+import api from '../api/axios';
 import { getAdminData } from './adminMockData';
 
 /** Simulates API delay */
@@ -11,6 +12,16 @@ const delay = (ms = 300) => new Promise((r) => setTimeout(r, ms));
 /* ── Dashboard ── */
 export const dashboardService = {
   async getStats() {
+    try {
+      const res = await api.get('/admin/dashboard-stats');
+      if (res.data?.stats) {
+        return res.data.stats;
+      } else if (res.data) {
+        return res.data;
+      }
+    } catch (e) {
+      console.log('Strapi admin stats fallback:', e.message);
+    }
     await delay(200);
     const { stats } = getAdminData();
     return stats;

@@ -34,18 +34,46 @@ const MOCK_WISHLIST_ITEMS = [
 ];
 
 export default function Wishlist() {
-  const [items, setItems] = useState(MOCK_WISHLIST_ITEMS);
-  const [toastMessage, setToastMessage] = useState(null);
+  const wishlist = useShopStore((state) => state.wishlist);
+  const toggleWishlist = useShopStore((state) => state.toggleWishlist);
   const addToCart = useShopStore((state) => state.addToCart);
+
+  const [toastMessage, setToastMessage] = useState(null);
+
+  // Normalize wishlist items
+  const items = wishlist.map((item) => {
+    if (typeof item === 'object' && item !== null) {
+      return {
+        id: item.id,
+        rawItem: item,
+        name: item.name || 'AURA Luxury Item',
+        category: item.category || 'Luxury Collection',
+        price: item.price || 899,
+        priceFormatted: item.priceFormatted || `EGP ${(item.price || 899).toLocaleString()}`,
+        image: item.image || item.images?.[0] || 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=400&auto=format&fit=crop',
+        inStock: item.stock ? item.stock > 0 : true,
+      };
+    }
+    return {
+      id: item,
+      rawItem: item,
+      name: `AURA Luxury Item #${item}`,
+      category: 'Luxury Collection',
+      price: 899,
+      priceFormatted: 'EGP 899',
+      image: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=400&auto=format&fit=crop',
+      inStock: true,
+    };
+  });
 
   const triggerToast = (msg) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const handleRemove = (id, name) => {
-    setItems(items.filter((item) => item.id !== id));
-    triggerToast(`"${name}" removed from wishlist 💔`);
+  const handleRemove = (item) => {
+    toggleWishlist(item.rawItem);
+    triggerToast(`"${item.name}" removed from wishlist 💔`);
   };
 
   const handleAddToCart = (item) => {
@@ -112,7 +140,7 @@ export default function Wishlist() {
 
                 <button
                   type="button"
-                  onClick={() => handleRemove(item.id, item.name)}
+                  onClick={() => handleRemove(item)}
                   className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 backdrop-blur-xs text-rose-500 flex items-center justify-center shadow-md hover:bg-rose-500 hover:text-white transition-all cursor-pointer"
                   title="Remove from Wishlist"
                 >

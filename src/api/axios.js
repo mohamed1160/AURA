@@ -1,16 +1,25 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:1337/api',
   headers: {
     'Content-Type': 'application/json',
   },
-  withCredentials: true,
 });
+
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('aura_jwt_token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
 
 api.interceptors.response.use(
   (response) => {
-    // Detect if API returned HTML instead of JSON (common SPA fallback issue)
     if (
       typeof response.data === 'string' &&
       response.data.trim().startsWith('<')

@@ -1,13 +1,51 @@
-import { Mail, User, Phone, MapPin, Building, Hash, Truck } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Mail, User, Phone, MapPin, Building, Hash, Truck, Sparkles, CheckCircle } from 'lucide-react';
 import { GOVERNORATE_RATES, calculateShippingFee } from '../../utils/shippingRates';
 import { formatCurrency } from '../../utils/formatCurrency';
+import { useAuthStore } from '../../store/useAuthStore';
 
-export default function ShippingForm({ register, errors, watch, cart }) {
+export default function ShippingForm({ register, errors, watch, cart, setValue }) {
+  const { user } = useAuthStore();
+  const userEmailKey = user?.email ? user.email.toLowerCase() : 'guest';
+
+  const [savedAddresses, setSavedAddresses] = useState([]);
+  const [selectedAddrId, setSelectedAddrId] = useState(null);
+
   const inputClass = "w-full h-12 pl-11 pr-4 bg-[#FAF7F2] border rounded-xl text-[13px] outline-none transition-colors";
   
   const selectedGov = watch ? watch("shipping.governorate") : "";
   const subtotal = (cart || []).reduce((sum, item) => sum + ((item?.price || 0) * (item?.quantity || 1)), 0);
   const shippingInfo = calculateShippingFee(selectedGov, subtotal);
+
+  const handleAutofillAddress = (addr) => {
+    setSelectedAddrId(addr.id);
+    if (setValue) {
+      if (addr.fullName) setValue("shipping.fullName", addr.fullName, { shouldValidate: true });
+      if (addr.phone) setValue("shipping.phone", addr.phone, { shouldValidate: true });
+      if (addr.street || addr.address) setValue("shipping.address", addr.street || addr.address, { shouldValidate: true });
+      if (addr.city) setValue("shipping.city", addr.city, { shouldValidate: true });
+      if (addr.governorate) setValue("shipping.governorate", addr.governorate, { shouldValidate: true });
+      if (user?.email) setValue("contact.email", user.email, { shouldValidate: true });
+    }
+  };
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(`aura_user_addresses_${userEmailKey}`) || localStorage.getItem('aura_current_user_addresses');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setSavedAddresses(parsed);
+          const defaultAddr = parsed.find((a) => a.isDefault) || parsed[0];
+          if (defaultAddr) {
+            handleAutofillAddress(defaultAddr);
+          }
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }, [userEmailKey]);
 
   return (
     <div className="bg-white rounded-[32px] p-6 lg:p-10 shadow-[0_20px_60px_rgba(0,0,0,0.04)] mb-8 font-[family-name:var(--font-sans)]">
@@ -38,6 +76,53 @@ export default function ShippingForm({ register, errors, watch, cart }) {
       <h2 className="text-[14px] font-bold tracking-[0.2em] uppercase text-[#2C2C2C] mb-8 pb-4 border-b border-[#ECE6DD]">
         Shipping Address
       </h2>
+
+      {/* ── Saved Addresses Suggestion Bar ── */}
+      {savedAddresses.length > 0 && (
+        <div className="mb-8 p-5 bg-[#FAF7F2] rounded-2xl border border-[#C89A3D]/30 flex flex-col gap-3 shadow-2xs">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#C89A3D] flex items-center gap-1.5">
+              <Sparkles size={14} />
+              <span>Suggested Saved Addresses</span>
+            </span>
+            <span className="text-[10px] text-gray-500 font-medium">Click any address to autofill</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {savedAddresses.map((addr) => {
+              const isSelected = selectedAddrId === addr.id;
+              return (
+                <button
+                  key={addr.id}
+                  type="button"
+                  onClick={() => handleAutofillAddress(addr)}
+                  className={`p-3.5 rounded-xl text-left flex flex-col gap-1 transition-all cursor-pointer border ${
+                    isSelected
+                      ? 'bg-white border-[#C89A3D] shadow-sm ring-1 ring-[#C89A3D]'
+                      : 'bg-white/80 hover:bg-white border-[#ECE6DD] hover:border-[#C89A3D]/50'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-xs text-gray-900 flex items-center gap-1.5">
+                      <span>{addr.title || 'Shipping Address'}</span>
+                      {addr.isDefault && (
+                        <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 bg-[#C89A3D]/15 text-[#C89A3D] rounded-full">
+                          Default
+                        </span>
+                      )}
+                    </span>
+                    <CheckCircle
+                      size={15}
+                      className={isSelected ? 'text-[#C89A3D]' : 'text-gray-300'}
+                    />
+                  </div>
+                  <p className="text-[11px] text-gray-600 line-clamp-1">{addr.street || addr.address}, {addr.city}</p>
+                  <span className="text-[10px] font-mono text-gray-400">{addr.phone}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="relative">

@@ -25,7 +25,15 @@ import { getAdminData } from '../../../services/adminMockData';
 const INITIAL_REVIEWS = [];
 
 export default function Reviews() {
-  const [reviews, setReviews] = useState(INITIAL_REVIEWS);
+  const [reviews, setReviews] = useState(() => {
+    try {
+      const stored = localStorage.getItem('aura_product_reviews');
+      if (stored) return JSON.parse(stored);
+    } catch (e) {
+      console.error(e);
+    }
+    return [];
+  });
 
   // Search & Filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -59,11 +67,11 @@ export default function Reviews() {
   };
 
   // Stats Calculations
-  const totalReviewsCount = 1248; // Screenshot total display
-  const avgRating = 4.6;
-  const pendingCount = useMemo(() => reviews.filter((r) => r.status === 'Pending').length + 30, [reviews]);
-  const publishedCount = useMemo(() => reviews.filter((r) => r.status === 'Published').length + 1212, [reviews]);
-  const disapprovedCount = useMemo(() => reviews.filter((r) => r.status === 'Disapproved').length + 17, [reviews]);
+  const totalReviewsCount = reviews.length;
+  const avgRating = reviews.length > 0 ? (reviews.reduce((sum, r) => sum + (r.rating || 5), 0) / reviews.length).toFixed(1) : '0.0';
+  const pendingCount = useMemo(() => reviews.filter((r) => r.status === 'Pending').length, [reviews]);
+  const publishedCount = useMemo(() => reviews.filter((r) => r.status === 'Published').length, [reviews]);
+  const disapprovedCount = useMemo(() => reviews.filter((r) => r.status === 'Disapproved').length, [reviews]);
 
   // Unique product options for filter
   const productOptions = useMemo(() => {
